@@ -1,0 +1,23 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Kindayz — Confirmation du paiement</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#faf5f0;color:#381c29;font-family:Georgia,serif}main{max-width:520px;margin:24px;padding:38px 32px;background:#fff;border-radius:22px;text-align:center}h1{font-size:28px;margin:0 0 14px;color:#59263b}p{line-height:1.6;margin:0 0 14px}.notice{background:#fff1da;border-radius:12px;padding:13px 16px;color:#6e4d32;font-size:14px}a{display:inline-block;margin-top:12px;border-radius:50px;padding:14px 23px;background:#59263b;color:#fff;font-weight:700;text-decoration:none}</style></head>
+<body><main><h1 id="title">Vérification du paiement…</h1><p id="msg">Nous attendons la confirmation de Stripe. Cela prend quelques secondes.</p><p class="notice" id="test" hidden>Paiement réalisé en mode test : aucune somme réelle n’a été débitée et le portrait n’est pas publié.</p><a href="/">Retour à Kindayz</a></main>
+<script>
+(async function(){
+  const API='https://dqzbblsexdvgnycidbtb.supabase.co/functions/v1/kindayz-status';
+  const id=new URLSearchParams(location.search).get('session_id')||'';
+  const title=document.querySelector('#title'),msg=document.querySelector('#msg'),test=document.querySelector('#test');
+  function show(t,m){title.textContent=t;msg.textContent=m}
+  if(!id){show('Paiement introuvable','Cette page doit être ouverte depuis le retour du paiement.');return}
+  for(let i=0;i<15;i++){
+    try{
+      const r=await fetch(API+'?session_id='+encodeURIComponent(id),{cache:'no-store'});
+      const j=await r.json();
+      if(j.status==='paid'){show('Paiement confirmé','Merci ! Votre portrait est bien enregistré. La personne présentée devra le valider avant toute publication.');test.hidden=!j.test;return}
+      if(j.status==='payment_failed'||j.status==='expired'){show('Paiement non abouti','Le paiement n’a pas été validé et rien n’a été débité. Vous pouvez recommencer depuis le formulaire.');return}
+      if(j.status==='unknown'){show('Paiement introuvable','Nous ne retrouvons pas ce paiement. Rien n’est confirmé de notre côté.');return}
+    }catch(e){}
+    await new Promise(r=>setTimeout(r,2000));
+  }
+  show('Confirmation en attente','Stripe n’a pas encore confirmé le paiement. Rechargez cette page dans une minute ; tant que la confirmation n’est pas reçue, le portrait n’est pas considéré comme payé.');
+})();
+</script></body></html>
