@@ -10,7 +10,7 @@ Tourne contre une copie locale de Supabase, jamais contre la production : compte
 offre KINDAYZ27, Mon espace, publication, validation, messagerie, avis de paiement Stripe simulés.
 
     colima start --cpu 2 --memory 4          # machine Docker
-    supabase start -x studio,realtime,storage-api,imgproxy,logflare,vector,postgres-meta,supavisor
+    supabase start -x studio,realtime,imgproxy,logflare,vector,postgres-meta,supavisor
     python3 tools/e2e_local.py
     supabase stop && colima stop              # à la fin : libère la mémoire
 

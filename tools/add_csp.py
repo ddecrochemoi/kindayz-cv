@@ -27,7 +27,7 @@ def process(path):
         "script-src 'self' " + " ".join(dict.fromkeys(hashes)) if hashes else "script-src 'self'",
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
         "font-src 'self' https://fonts.gstatic.com",
-        "img-src 'self' data:",
+        f"img-src 'self' data: {API}",
         f"connect-src 'self' {API}",
         "object-src 'none'", "base-uri 'self'", "form-action 'self'",
     ])

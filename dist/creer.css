@@ -40,3 +40,5 @@
 #preview[data-kind=amour]{--tint:#fbeef1;--edge:#eebdca;--soft:#f6d9e0}#preview[data-kind=amitie]{--tint:#f1eff9;--edge:#cfc8e8;--soft:#e2ddf3}
 .preview-full{background:#fff;border:1px solid var(--edge,#eebdca);border-radius:18px;padding:22px;margin:0 0 18px}.preview-full dt{font:700 12px 'DM Sans',sans-serif;color:#a45c70;margin-top:12px}.preview-full dd{margin:3px 0 0;line-height:1.55;overflow-wrap:anywhere}.preview-full dl{margin:0}
 @media(max-width:860px){.creer-grid{grid-template-columns:1fr;gap:22px}.preview{position:static;order:2}.choices.two{grid-template-columns:1fr}}
+.ki{display:inline-block;width:1.56em;height:1em;background:currentColor;-webkit-mask:url(/koala.svg) center/contain no-repeat;mask:url(/koala.svg) center/contain no-repeat;vertical-align:-.16em}
+.spine .ki{font-size:26px;color:var(--berry);opacity:.55}

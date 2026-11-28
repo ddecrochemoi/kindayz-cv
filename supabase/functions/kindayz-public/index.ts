@@ -41,6 +41,13 @@ Deno.serve(async (req: Request) => {
     for (const a of adds ?? []) (extra[a.cv_id] ??= []).push({ relation: a.relation, body: a.body });
   }
 
+  // Pièces jointes : sans validation de la personne, une photo n'est montrée que floutée et un document reste verrouillé.
+  const files: Record<string, { id: string; kind: string; name: string }[]> = {};
+  if (ids.length) {
+    const { data: rows } = await db.from("kindayz_pieces").select("id,cv_id,kind,name").in("cv_id", ids).order("created_at", { ascending: true });
+    for (const r of rows ?? []) (files[r.cv_id] ??= []).push({ id: r.id, kind: r.kind, name: r.name });
+  }
+
   return out({
     test,
     cvs: (data ?? []).map((c) => ({
@@ -55,6 +62,7 @@ Deno.serve(async (req: Request) => {
       validated: c.validation_status === "validated",
       direct: c.contact_mode === "direct" && !!c.subject_user_id,
       contributions: extra[c.id] ?? [],
+      pieces: (files[c.id] ?? []).map((f) => ({ ...f, state: c.validation_status === "validated" ? "open" : f.kind === "image" ? "blurred" : "locked" })),
     })),
   }, 200);
 });

@@ -104,7 +104,7 @@ def main():
     code, j = call("GET", FN + "/kindayz-public?intention=amour")
     pub = [c for c in j.get("cvs", []) if c["id"] == cv_id] if code == 200 else []
     check("le CV apparaît dans la liste publique", len(pub) == 1, (code, j))
-    check("la liste publique n'expose ni e-mail ni compte ni prénom", pub and set(pub[0]) == {"id", "genre", "relation", "caractere", "passions", "souvenir", "defaut", "gabarit", "validated", "direct", "contributions"} and "Claire" not in json.dumps(pub), pub[:1])
+    check("la liste publique n'expose ni e-mail ni compte ni prénom", pub and set(pub[0]) == {"id", "genre", "relation", "caractere", "passions", "souvenir", "defaut", "gabarit", "validated", "direct", "contributions", "pieces"} and "Claire" not in json.dumps(pub), pub[:1])
     check("absent de la liste amitié", cv_id not in [c["id"] for c in call("GET", FN + "/kindayz-public?intention=amitie")[1].get("cvs", [])])
 
     print("== Validation par la personne présentée")
@@ -246,6 +246,80 @@ def main():
     check("un ajout refusé libère une place", call("GET", K + "?jeton=" + jeton)[1]["places"] == 1)
     code, _ = call("GET", f"{API}/rest/v1/kindayz_contributions?select=*&limit=1", token=A, headers={"apikey": ANON}, origin=None)
     check("un utilisateur connecté ne lit pas les ajouts directement", code in (401, 403), code)
+
+    print("== Photos et documents joints")
+    import struct, zlib
+    FI = FN + "/kindayz-files"
+    def png(w, h):
+        row = b"\x00" + bytes((x * 7 + c * 80) % 256 for x in range(w) for c in range(3))
+        chunk = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d))
+        return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(row * h)) + chunk(b"IEND", b"")
+    def jpeg_size(b):
+        i = 2
+        while i < len(b):
+            if b[i] != 0xFF: return None
+            m = b[i + 1]; n = struct.unpack(">H", b[i + 2:i + 4])[0]
+            if m in (0xC0, 0xC1, 0xC2): return struct.unpack(">HH", b[i + 5:i + 9])[::-1]
+            i += 2 + n
+    def upload(token, cv, name, data, accord="1", mime="application/octet-stream"):
+        bd = "----kindayz" + secrets.token_hex(8); parts = b""
+        for k, v in (("cv_id", cv), ("accord", accord)):
+            parts += f'--{bd}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
+        parts += f'--{bd}\r\nContent-Disposition: form-data; name="file"; filename="{name}"\r\nContent-Type: {mime}\r\n\r\n'.encode() + data + f"\r\n--{bd}--\r\n".encode()
+        return call("POST", FI, token, parts, headers={"Content-Type": "multipart/form-data; boundary=" + bd})
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *a, **k): return None
+    def piece(pid):
+        """Ce qu'un visiteur obtient : (code, octets). Le lien signé local pointe vers le réseau interne de Docker."""
+        try: urllib.request.build_opener(NoRedirect).open(FI + "?piece=" + pid, timeout=30)
+        except urllib.error.HTTPError as e:
+            if e.code != 302: return e.code, b""
+            loc = e.headers["Location"]; loc = API + loc[loc.index("/storage/"):]
+            with urllib.request.urlopen(loc, timeout=30) as r: return 200, r.read()
+        return 0, b""
+    photo = png(2000, 1200); pdf = b"%PDF-1.4\n" + b"x" * 500
+    check("ajouter un fichier sans connexion → 401", upload(None, e_cv, "photo.png", photo)[0] == 401)
+    check("un autre compte ne peut pas joindre un fichier", upload(B, e_cv, "photo.png", photo)[0] == 404)
+    check("sans la case d'accord → refusé", upload(E, e_cv, "photo.png", photo, accord="0")[1].get("error") == "confirmation_required")
+    check("un programme déguisé en image est refusé", upload(E, e_cv, "photo.jpg", b"MZ" + b"\x00" * 300)[1].get("error") == "invalid_type")
+    check("une page web déguisée en PDF est refusée", upload(E, e_cv, "doc.pdf", b"<html><script>alert(1)</script>")[1].get("error") == "invalid_type")
+    check("une archive zip n'est pas une présentation", upload(E, e_cv, "archive.zip", b"PK\x03\x04" + b"\x00" * 100)[1].get("error") == "invalid_type")
+    code, j = upload(E, e_cv, "vacances.png", photo); pid = j.get("id")
+    check("l'auteur joint une photo", code == 200 and pid, (code, j))
+    code, j = upload(E, e_cv, "presentation <script>.pdf", pdf); did = j.get("id")
+    check("l'auteur joint un PDF", code == 200 and did, (code, j))
+    files = pub()["pieces"]
+    check("non validé : photo annoncée floutée, document verrouillé", [f["state"] for f in files] == ["blurred", "locked"], files)
+    check("la liste publique ne donne aucun lien vers les fichiers", all(set(f) == {"id", "kind", "name", "state"} for f in files))
+    check("le nom du fichier est nettoyé", "<" not in files[1]["name"] and "/" not in files[1]["name"], files[1]["name"])
+    code, blur = piece(pid); size = jpeg_size(blur) if code == 200 else None
+    check("non validé : le visiteur ne reçoit qu'une vignette de 24 pixels", code == 200 and size and max(size) == 24 and len(blur) < 3000, (code, size, len(blur)))
+    check("non validé : le document n'est pas téléchargeable", piece(did)[0] == 403)
+    mine = call("GET", ACC, E)[1]["cvs"][0]["pieces"]
+    check("l'auteur voit ses fichiers avec un lien", len(mine) == 2 and all(f["url"] for f in mine), mine)
+    seen = call("GET", V + "?token=" + t3)[1]["pieces"]
+    check("la personne présentée voit les fichiers pour décider", len(seen) == 2 and all(f["url"] for f in seen))
+    call("POST", V, body={"token": t3, "portrait": "approve"})
+    check("validé : les fichiers sont annoncés visibles", [f["state"] for f in pub()["pieces"]] == ["open", "open"])
+    code, full = piece(pid); size = jpeg_size(full) if code == 200 else None
+    check("validé : la photo est servie nette, réduite à 1600 pixels", code == 200 and size == (1600, 960), (code, size))
+    check("la photo a été réencodée (plus de données de l'appareil)", full[:3] == b"\xff\xd8\xff" and b"Exif" not in full[:200])
+    code, doc = piece(did)
+    check("validé : le document est téléchargeable", code == 200 and doc == pdf)
+    code, j = upload(E, e_cv, "autre.png", png(300, 500)); pid2 = j.get("id")
+    check("un fichier ajouté après validation remet la validation en attente", code == 200 and pub()["validated"] is False)
+    check("…et les photos redeviennent floues", max(jpeg_size(piece(pid)[1])) == 24 and max(jpeg_size(piece(pid2)[1])) == 24)
+    call("POST", V, body={"token": t3, "portrait": "refuse"})
+    check("refus de la personne : plus aucun fichier servi", piece(pid)[0] == 404 and piece(did)[0] == 404)
+    call("POST", V, body={"token": t3, "portrait": "approve"})
+    check("un autre compte ne peut pas retirer un fichier", call("POST", FI, B, {"action": "delete", "id": pid})[0] == 404)
+    check("l'auteur retire une photo", call("POST", FI, E, {"action": "delete", "id": pid})[0] == 200)
+    check("la photo retirée n'est plus servie", piece(pid)[0] == 404 and len(pub()["pieces"]) == 2)
+    for n in range(4): upload(E, e_cv, f"p{n}.png", png(40, 40))
+    check("septième fichier refusé (six au plus)", upload(E, e_cv, "trop.png", png(40, 40))[1].get("error") == "full")
+    check("fichier inconnu → 404", piece("00000000-0000-4000-8000-000000000000")[0] == 404)
+    check("le stockage n'est pas lisible directement", call("GET", API + "/storage/v1/object/kindayz-pieces/" + e_cv + "/" + did + ".pdf", token=A, headers={"apikey": ANON}, origin=None)[0] in (400, 401, 403, 404))
+    check("…ni la table des fichiers", call("GET", f"{API}/rest/v1/kindayz_pieces?select=*&limit=1", token=A, headers={"apikey": ANON}, origin=None)[0] in (401, 403))
 
     print("== Paiement : avis de Stripe (simulé, signé avec un secret local)")
     W = FN + "/kindayz-stripe-webhook"

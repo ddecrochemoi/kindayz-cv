@@ -20,7 +20,7 @@ function text(v: unknown, max: number, required: boolean): string | null {
 }
 
 // deno-lint-ignore no-explicit-any
-function view(cv: any, contributions: unknown[] = []) {
+function view(cv: any, contributions: unknown[] = [], pieces: unknown[] = []) {
   const { subject_email, livemode, invite_token, ...rest } = cv;
   return {
     ...rest,
@@ -28,6 +28,7 @@ function view(cv: any, contributions: unknown[] = []) {
     validation_email: subject_email ? subject_email.replace(/^(.).*(@.*)$/, "$1•••$2") : null,
     invite_url: invite_token ? `${SITE}/contribuer.html?jeton=${invite_token}` : null,
     contributions,
+    pieces,
   };
 }
 
@@ -61,12 +62,25 @@ Deno.serve(async (req: Request) => {
     return map;
   }
 
+  // Pièces jointes : l'auteur voit ses propres fichiers nets, par des liens à durée courte.
+  async function piecesFor(ids: string[]) {
+    const map: Record<string, unknown[]> = {};
+    if (!ids.length) return map;
+    const { data } = await db.from("kindayz_pieces").select("id,cv_id,kind,name,path").in("cv_id", ids).order("created_at", { ascending: true });
+    const rows = data ?? [];
+    if (!rows.length) return map;
+    const { data: signed } = await db.storage.from("kindayz-pieces").createSignedUrls(rows.map((r) => r.path), 3600);
+    rows.forEach((r, i) => (map[r.cv_id] ??= []).push({ id: r.id, kind: r.kind, name: r.name, url: signed?.[i]?.signedUrl ?? null }));
+    return map;
+  }
+
   if (req.method === "GET") {
     const { data, error } = await db.from("kindayz_cv").select(FIELDS)
       .eq("owner_id", user.id).order("created_at", { ascending: false }).limit(50);
     if (error) return out({ error: "storage_failed" }, 500);
-    const map = await contributionsFor((data ?? []).map((c) => c.id));
-    return out({ email: user.email ?? null, cvs: (data ?? []).map((c) => view(c, map[c.id] ?? [])) }, 200);
+    const ids = (data ?? []).map((c) => c.id);
+    const [map, files] = await Promise.all([contributionsFor(ids), piecesFor(ids)]);
+    return out({ email: user.email ?? null, cvs: (data ?? []).map((c) => view(c, map[c.id] ?? [], files[c.id] ?? [])) }, 200);
   }
 
   // deno-lint-ignore no-explicit-any
@@ -132,6 +146,6 @@ Deno.serve(async (req: Request) => {
   patch.correction_requested_at = null;
   const { data: upd, error } = await db.from("kindayz_cv").update(patch).eq("id", id).eq("owner_id", user.id).select(FIELDS).single();
   if (error || !upd) return out({ error: "storage_failed" }, 500);
-  const map = await contributionsFor([id]);
-  return out({ cv: view(upd, map[id] ?? []) }, 200);
+  const [map, files] = await Promise.all([contributionsFor([id]), piecesFor([id])]);
+  return out({ cv: view(upd, map[id] ?? [], files[id] ?? []) }, 200);
 });

@@ -1,11 +1,11 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Xj+3frtkuPBzEz0QhOIVITgji+u3jBVtMJHaPKWAx0U='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://dqzbblsexdvgnycidbtb.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#311321"><script src="/guard.js"></script><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>Kindayz — Votre portrait</title>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NUoohhg/cLKCHkknOUNfrVRnp9JxizYsfoEMLDdvVzk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://dqzbblsexdvgnycidbtb.supabase.co; connect-src 'self' https://dqzbblsexdvgnycidbtb.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#311321"><script src="/guard.js"></script><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>Kindayz — Votre portrait</title>
 <link rel="stylesheet" href="/kindayz-auth.css">
 <style>@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=DM+Serif+Display:ital@0;1&family=Quicksand:wght@700&display=swap');
 [hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:#faf5f0;color:#381c29;font:16px/1.6 'DM Sans',sans-serif}
 .top{background:#311321;padding:20px 24px}.logo{display:inline-flex;align-items:center;gap:.38em;color:#fff;text-decoration:none;font:700 26px 'Quicksand',sans-serif}.logo::before{content:'';width:1.5em;height:.96em;background:currentColor;-webkit-mask:url(/koala.svg) center/contain no-repeat;mask:url(/koala.svg) center/contain no-repeat}
 main{max-width:640px;margin:0 auto;padding:28px 20px 70px}h1{font:400 30px/1.2 'DM Serif Display',serif;color:#59263b;margin:0 0 10px}h2{font:400 22px/1.25 'DM Serif Display',serif;color:#59263b;margin:0 0 6px}
 p{margin:0 0 12px}.muted{color:#8b6b72;font-size:14px}.card{background:#fff;border:1px solid #ead9da;border-radius:20px;padding:22px;margin:16px 0}
-dl{margin:0}dt{font:700 12px/1.4 'DM Sans',sans-serif;color:#a0506a;margin-top:12px}dt:first-child{margin-top:0}dd{margin:3px 0 0;overflow-wrap:anywhere}
+dl{margin:0}dt{font:700 12px/1.4 'DM Sans',sans-serif;color:#a0506a;margin-top:12px}dt:first-child{margin-top:0}dd{margin:3px 0 0;overflow-wrap:anywhere}.files{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}.files img{width:120px;height:120px;object-fit:cover;border-radius:12px;display:block}.files a.doc{display:inline-block;padding:10px 14px;border-radius:12px;background:#f6e6ea;color:#59263b;font-weight:700;text-decoration:none}
 .opts{display:grid;gap:10px;margin-top:12px}.opt{cursor:pointer;text-align:left;background:#fff;border:2px solid #ead9da;border-radius:16px;padding:14px 16px;font:500 16px/1.4 'DM Sans',sans-serif;color:#381c29}
 .opt small{display:block;color:#8b6b72;font-weight:400;font-size:14px}.opt[aria-pressed=true]{border-color:#59263b;background:#fdf3f5}.opt:disabled{opacity:.6;cursor:default}
 textarea{width:100%;min-height:90px;margin-top:10px;padding:13px 14px;border:1.5px solid #d9c3c6;border-radius:14px;font:16px/1.5 'DM Sans',sans-serif;color:#381c29;resize:vertical}
@@ -15,8 +15,8 @@ textarea{width:100%;min-height:90px;margin-top:10px;padding:13px 14px;border:1.5
 <main><h1 id="title">Chargement de votre portrait…</h1><p id="intro" class="muted"></p>
 <div class="card" id="portrait" hidden><dl id="cv"></dl></div>
 
-<div class="card" id="s-portrait" hidden><h2>Ce portrait vous convient-il ?</h2><p class="muted">Il est anonyme : ni nom, ni photo, ni coordonnées.</p>
-<div class="opts"><button class="opt" type="button" data-portrait="approve">Oui, il me convient<small>Il reste visible sur Kindayz, avec la mention « validé par la personne ».</small></button>
+<div class="card" id="s-portrait" hidden><h2>Ce portrait vous convient-il ?</h2><p class="muted" id="anon">Il est anonyme : ni nom, ni photo, ni coordonnées.</p>
+<div class="opts"><button class="opt" type="button" data-portrait="approve">Oui, il me convient<small>Il reste visible sur Kindayz, avec la mention « validé par la personne ». Les photos et documents joints deviennent visibles.</small></button>
 <button class="opt" type="button" data-portrait="refuse">Je ne veux pas qu’il soit publié<small>Il est retiré de Kindayz immédiatement.</small></button></div><p class="state" id="st-portrait" role="status"></p></div>
 
 <div class="card" id="s-contact" hidden><h2>Comment peut-on vous écrire ?</h2><p class="muted">Si quelqu’un est touché par votre portrait.</p>
@@ -50,6 +50,12 @@ textarea{width:100%;min-height:90px;margin-top:10px;padding:13px 14px;border:1.5
     [['Son regard sur vous','caractere'],['Ce que vous aimez','passions'],['Un souvenir','souvenir'],['Votre petit défaut','defaut']].forEach(([l,k])=>{
       if(!data.cv[k])return;const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=l;dd.textContent=data.cv[k];cv.append(dt,dd)});
     (data.contributions||[]).forEach(c=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=c.relation.charAt(0).toUpperCase()+c.relation.slice(1)+' ajoute';dd.textContent=c.body;cv.append(dt,dd)});
+    const files=data.pieces||[];
+    if(files.length){const dt=document.createElement('dt'),dd=document.createElement('dd'),box=document.createElement('div');dt.textContent='Photos et documents joints';box.className='files';
+      files.forEach(f=>{const a=document.createElement('a');a.href=f.url||'#';a.target='_blank';a.rel='noopener';
+        if(f.kind==='image'){const i=document.createElement('img');i.src=f.url||'';i.alt='Photo jointe';a.append(i)}else{a.className='doc';a.textContent=(f.kind==='pdf'?'PDF':'Présentation')+' · '+f.name}box.append(a)});
+      dd.append(box);cv.append(dt,dd);
+      $('#anon').textContent='Le texte est anonyme : ni nom, ni coordonnées. Tant que vous n’avez pas dit oui, les visiteurs ne voient les photos que floutées et les documents restent verrouillés.'}
     ['#portrait','#s-portrait','#s-contact','#s-correction','#foot'].forEach(s=>$(s).hidden=false);$('#test').hidden=!data.test;
     $('#via-label').textContent=(a.name?a.name:'Mon proche')+' fait l’intermédiaire';
     all('[data-portrait]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.portrait==='approve'&&data.validation==='validated')||(b.dataset.portrait==='refuse'&&data.validation==='declined')));

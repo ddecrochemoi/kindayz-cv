@@ -26,11 +26,11 @@
   function spine(p) {
     const d = el('div', { className: 'spine' });
     if (p.art) { const i = el('img', { src: '/templates/' + p.art + '.webp', alt: '', loading: 'lazy' }); i.width = 800; i.height = 1131; d.append(i); }
-    else d.append(el('span', { textContent: KIND === 'amour' ? '♡' : '✦' }));
+    else d.append(KIND === 'amour' ? el('span', { textContent: '♡' }) : el('span', { className: 'ki' }));
     return d;
   }
   function badges(p) {
-    const b = el('div', { className: 'badges' }, [el('span', { className: 'badge-soft', textContent: label(p) })]);
+    const b = el('div', { className: 'badges' }, [el('span', { className: 'badge-soft' }, KIND === 'amour' ? [label(p)] : [el('span', { className: 'ki' }), ' ' + label(p)])]);
     if (p.voices > 1) b.append(el('span', { className: 'badge-soft', textContent: p.voices + ' voix', title: 'Ce portrait est écrit par ' + p.voices + ' proches.' }));
     if (p.validated) b.append(el('span', { className: 'badge-ok', textContent: '✓ Validé par la personne', title: 'La personne présentée a lu et validé ce portrait.' }));
     return b;
@@ -41,17 +41,40 @@
     if (c.souvenir) paras.push(c.souvenir);
     if (c.defaut) paras.push('Son petit défaut : ' + c.defaut);
     // Les autres proches invités par l'auteur : chaque ajout est signé de leur lien avec la personne.
+    const files = c.pieces || [];
     const voices = c.contributions || [];
     voices.forEach((v) => paras.push(v.relation + ' ajoute : ' + v.body));
     const others = voices.map((v) => v.relation.toLowerCase());
     const signed = [c.relation.toLowerCase()].concat(others);
     const authors = signed.length > 1 ? signed.slice(0, -1).join(', ') + ' et ' + signed[signed.length - 1] : signed[0];
-    return { id: 'cv-' + c.id, gender: c.genre, paras, author: (she ? 'Présentée par ' : 'Présenté par ') + authors, voices: voices.length + 1, validated: c.validated, direct: !!c.direct, demo: false, art: GABARITS[c.gabarit] || '', hook: hook(c.caractere), defaut: c.defaut || '' };
+    return { id: 'cv-' + c.id, gender: c.genre, paras, author: (she ? 'Présentée par ' : 'Présenté par ') + authors, voices: voices.length + 1, validated: c.validated, direct: !!c.direct, files, demo: false, art: GABARITS[c.gabarit] || '', hook: hook(c.caractere), defaut: c.defaut || '' };
   }
   function fromDemo(p) { return { id: 'ex-' + p.id, gender: p.gender, paras: p.paras, author: p.author, validated: false, demo: true, art: '', hook: hook(p.paras[0]), defaut: '' }; }
 
+  // Photos et documents joints : floutés ou verrouillés tant que la personne n'a pas validé son portrait.
+  const FILES = API.replace('kindayz-public', 'kindayz-files') + '?piece=';
+  function pieces(p) {
+    const list = p.files || [];
+    if (!list.length) return '';
+    const box = el('div', { className: 'pieces' });
+    list.forEach((f) => {
+      if (f.kind === 'image') {
+        const img = el('img', { src: FILES + f.id, alt: f.state === 'open' ? 'Photo jointe au portrait' : 'Photo floutée', loading: 'lazy' });
+        if (f.state === 'open') box.append(el('a', { className: 'piece', href: FILES + f.id, target: '_blank', rel: 'noopener' }, [img]));
+        else box.append(el('span', { className: 'piece flou', title: 'Photo floutée tant que la personne n’a pas validé son portrait.' }, [img]));
+      } else {
+        const tag = f.kind === 'pdf' ? 'PDF' : 'Présentation';
+        if (f.state === 'open') box.append(el('a', { className: 'piece doc', href: FILES + f.id, textContent: tag + ' · ' + f.name }));
+        else box.append(el('span', { className: 'piece doc locked', textContent: tag + ' · visible après validation', title: 'Ce document sera visible quand la personne aura validé son portrait.' }));
+      }
+    });
+    const wrap = el('div', { className: 'pieces-wrap' }, [box]);
+    if (list.some((f) => f.state === 'blurred')) wrap.append(el('p', { className: 'pieces-note', textContent: 'Photos floutées tant que la personne n’a pas validé son portrait.' }));
+    return wrap;
+  }
+
   function title(p) { return p.hook ? '« ' + p.hook + ' »' : (p.gender === 'f' ? 'Un portrait raconté par ses proches' : 'Une histoire racontée par ses proches'); }
-  function label(p) { return (KIND === 'amour' ? '♡ CV de l’amour' : '✦ CV de l’amitié') + (p.demo ? ' · exemple' : ''); }
+  function label(p) { return (KIND === 'amour' ? '♡ CV de l’amour' : 'CV de l’amitié') + (p.demo ? ' · exemple' : ''); }
   function chatLink(p) {
     // Les messages arrivent dans l'espace du proche qui a écrit le CV (messagerie Kindayz).
     if (p.demo) { const s = el('button', { type: 'button', textContent: 'Portrait d’exemple', disabled: true }); s.title = 'Ce portrait est un exemple fictif : on ne peut pas lui écrire.'; s.style.opacity = '.5'; return s; }
@@ -71,6 +94,7 @@
     const d = $('#cv-dialog'), box = $('#cv-body'); box.replaceChildren();
     box.append(badges(p), el('h2', { textContent: title(p) }), el('p', { className: 'who', textContent: p.author }));
     p.paras.forEach((t) => box.append(el('p', { textContent: t })));
+    box.append(pieces(p));
     box.append(el('div', { className: 'card-actions' }, [chatLink(p), favButton(p), Object.assign(el('button', { type: 'button', textContent: 'Fermer' }), { onclick: () => d.close() })]));
     d.showModal();
   }
@@ -92,7 +116,7 @@
   /* ---- Carrousel : les portraits défilent de droite à gauche, un à la fois ---- */
   const posEl = $('#pos'), prevBtn = $('#b-prev'), nextBtn = $('#b-next');
   function slide(p) {
-    const body = el('div', { className: 'body' }); p.paras.forEach((t) => body.append(el('p', { textContent: t })));
+    const body = el('div', { className: 'body' }); p.paras.forEach((t) => body.append(el('p', { textContent: t }))); body.append(pieces(p));
     const h = el('h3', { textContent: title(p) });
     const card = el('article', { className: 'swipe-card' }, [spine(p), el('div', { className: 'card-main' }, [badges(p), h, el('p', { className: 'who', textContent: p.author }), body, el('div', { className: 'card-actions' }, [favButton(p), chatLink(p)])])]);
     h.addEventListener('click', () => open(p));

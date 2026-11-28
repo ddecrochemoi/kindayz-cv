@@ -422,3 +422,6 @@ verify_jwt = false
 verify_jwt = false
 [functions.kindayz-contributions]
 verify_jwt = false
+
+[functions.kindayz-files]
+verify_jwt = false

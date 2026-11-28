@@ -25,7 +25,7 @@
   const gab = document.querySelector('#gabarits');
   GABARITS.forEach(([name, file], i) => {
     const input = el('input', { type: 'radio', name: 'gabarit', value: name, checked: i === 0 });
-    const pic = file ? Object.assign(el('img', { src: '/templates/' + file + '.webp', alt: 'Gabarit ' + name, loading: 'lazy' }), { width: 800, height: 1131 }) : el('div', { className: 'neutral', textContent: '✦' });
+    const pic = file ? Object.assign(el('img', { src: '/templates/' + file + '.webp', alt: 'Gabarit ' + name, loading: 'lazy' }), { width: 800, height: 1131 }) : el('div', { className: 'neutral' }, [el('span', { className: 'ki' })]);
     gab.append(el('label', { className: 'gab' }, [input, pic, el('span', { textContent: name })]));
   });
 
@@ -52,9 +52,9 @@
     box.dataset.kind = amitie ? 'amitie' : 'amour';
     const file = (GABARITS.find((g) => g[0] === val('gabarit')) || [])[1];
     const spine = el('div', { className: 'spine' });
-    if (file) spine.append(Object.assign(el('img', { src: '/templates/' + file + '.webp', alt: '' }), { width: 800, height: 1131 })); else spine.append(el('span', { textContent: amitie ? '✦' : '♡' }));
+    if (file) spine.append(Object.assign(el('img', { src: '/templates/' + file + '.webp', alt: '' }), { width: 800, height: 1131 })); else spine.append(amitie ? el('span', { className: 'ki' }) : el('span', { textContent: '♡' }));
     const h = hook(val('caractere')), relation = val('relation');
-    const kids = [el('div', { className: 'badges' }, [el('span', { className: 'badge-soft', textContent: amitie ? '✦ CV de l’amitié' : '♡ CV de l’amour' })]),
+    const kids = [el('div', { className: 'badges' }, [el('span', { className: 'badge-soft' }, amitie ? [el('span', { className: 'ki' }), ' CV de l’amitié'] : ['♡ CV de l’amour'])]),
       el('h3', { className: h ? '' : 'ph', textContent: h ? '« ' + h + ' »' : 'Votre première phrase apparaîtra ici' }),
       el('p', { className: 'who' + (relation ? '' : ' ph'), textContent: relation ? (f ? 'Présentée par ' : 'Présenté par ') + relation.toLowerCase() : 'Présenté par…' })];
     if (val('defaut')) kids.push(el('p', { className: 'chipline', textContent: 'Son petit défaut : ' + val('defaut') }));

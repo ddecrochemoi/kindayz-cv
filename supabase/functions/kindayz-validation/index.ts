@@ -44,9 +44,10 @@ async function mailAuthor(db: Db, ownerId: string) {
 }
 
 // deno-lint-ignore no-explicit-any
-function view(cv: any, contributions: unknown[] = []) {
+function view(cv: any, contributions: unknown[] = [], pieces: unknown[] = []) {
   return {
     contributions,
+    pieces,
     validation: cv.validation_status,
     contact: cv.contact_mode,
     linked: !!cv.subject_user_id,
@@ -88,7 +89,17 @@ Deno.serve(async (req: Request) => {
   // La personne voit aussi les ajouts des autres proches, une fois acceptés par l'auteur.
   const { data: adds } = await db.from("kindayz_contributions").select("relation,body").eq("cv_id", cv.id).eq("status", "approved").order("created_at", { ascending: true });
   const contributions = (adds ?? []).map((a: { relation: string; body: string }) => ({ relation: REL[a.relation] ?? "un de vos proches", body: a.body }));
-  if (req.method === "GET") return out(view(cv, contributions), 200);
+  // Elle voit les photos et documents nets, pour décider en connaissance de cause (liens à durée courte).
+  const { data: rows } = await db.from("kindayz_pieces").select("id,kind,name,path").eq("cv_id", cv.id).order("created_at", { ascending: true });
+  // deno-lint-ignore no-explicit-any
+  let pieces: any[] = [];
+  if (rows?.length) {
+    // deno-lint-ignore no-explicit-any
+    const { data: signed } = await db.storage.from("kindayz-pieces").createSignedUrls(rows.map((r: any) => r.path), 3600);
+    // deno-lint-ignore no-explicit-any
+    pieces = rows.map((r: any, i: number) => ({ id: r.id, kind: r.kind, name: r.name, url: signed?.[i]?.signedUrl ?? null }));
+  }
+  if (req.method === "GET") return out(view(cv, contributions, pieces), 200);
 
   const patch: Record<string, unknown> = {};
   let correction = false;
@@ -121,5 +132,5 @@ Deno.serve(async (req: Request) => {
   const { data: upd, error } = await db.from("kindayz_cv").update(patch).eq("id", cv.id).select(FIELDS).single();
   if (error || !upd) return out({ error: "storage_failed" }, 500);
   if (correction) await mailAuthor(db, cv.owner_id);
-  return out(view(upd, contributions), 200);
+  return out(view(upd, contributions, pieces), 200);
 });
