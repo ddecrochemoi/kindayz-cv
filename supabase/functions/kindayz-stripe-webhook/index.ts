@@ -8,9 +8,9 @@ const EXPECTED_CURRENCY = "eur";
 const TOLERANCE_SECONDS = 300;
 
 // E-mail de validation facultative envoyé à la personne présentée (via Brevo).
-// Tant que MAIL_FROM est vide, aucun e-mail ne part : la demande reste « pending ».
+// Domaine kindayz.app authentifié chez Brevo (DKIM + DMARC) le 28/11/2026.
 const SITE = "https://kindayz.app";
-const MAIL_FROM = ""; // adresse d'expédition vérifiée chez Brevo, à définir avec Nass
+const MAIL_FROM = "contact@kindayz.app";
 const MAIL_FROM_NAME = "Kindayz";
 
 async function sendValidationEmail(to: string, token: string, test: boolean): Promise<boolean> {
