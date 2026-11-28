@@ -53,7 +53,7 @@ async function notify(db: Db, userId: string) {
 }
 
 // deno-lint-ignore no-explicit-any
-function summary(c: any, me: string) {
+function summary(c: any, me: string, extra?: { preview: string | null; unread: number }) {
   const mine = c.owner_id === me ? "owner" : "visitor";
   const readAt = mine === "owner" ? c.owner_read_at : c.visitor_read_at;
   return {
@@ -63,7 +63,9 @@ function summary(c: any, me: string) {
     my_name: mine === "owner" ? c.owner_name : c.visitor_name,
     cv: c.kindayz_cv ? { intention: c.kindayz_cv.intention, relation: c.kindayz_cv.relation, genre: c.kindayz_cv.genre } : null,
     last_message_at: c.last_message_at,
-    unread: !!c.last_sender_id && c.last_sender_id !== me && (!readAt || readAt < c.last_message_at),
+    unread: extra ? extra.unread > 0 : (!!c.last_sender_id && c.last_sender_id !== me && (!readAt || readAt < c.last_message_at)),
+    unread_count: extra?.unread ?? 0,
+    preview: extra?.preview ?? null,
     closed: !!c.closed_at,
   };
 }
@@ -97,7 +99,24 @@ Deno.serve(async (req: Request) => {
       if (!convId) {
         const { data, error } = await db.from("kindayz_conversations").select(SELECT).or(mineOnly).order("last_message_at", { ascending: false }).limit(100);
         if (error) throw new Failure(500, "storage_failed");
-        return out({ conversations: (data ?? []).map((c: unknown) => summary(c, me)) }, 200);
+        // deno-lint-ignore no-explicit-any
+        const convs: any[] = data ?? [];
+        // Aperçu du dernier message et nombre de non-lus, calculés en une seule lecture.
+        const extra: Record<string, { preview: string | null; unread: number }> = {};
+        if (convs.length) {
+          const { data: ms } = await db.from("kindayz_messages").select("conversation_id,sender_id,kind,body,created_at")
+            .in("conversation_id", convs.map((c) => c.id)).order("id", { ascending: false }).limit(1000);
+          const byId = new Map(convs.map((c) => [c.id, c]));
+          // deno-lint-ignore no-explicit-any
+          for (const m of (ms ?? []) as any[]) {
+            const c = byId.get(m.conversation_id);
+            const x = extra[m.conversation_id] ??= { preview: null, unread: 0 };
+            if (x.preview === null) x.preview = (m.sender_id === me ? "Vous : " : "") + (m.kind === "contact" ? "Numéro partagé" : m.body.slice(0, 90));
+            const readAt = c.owner_id === me ? c.owner_read_at : c.visitor_read_at;
+            if (m.sender_id !== me && (!readAt || new Date(m.created_at) > new Date(readAt))) x.unread++;
+          }
+        }
+        return out({ conversations: convs.map((c) => summary(c, me, extra[c.id] ?? { preview: null, unread: 0 })) }, 200);
       }
       if (!UUID_RE.test(convId)) throw new Failure(400, "invalid_input");
       const { data: c } = await db.from("kindayz_conversations").select(SELECT).eq("id", convId).or(mineOnly).maybeSingle();
