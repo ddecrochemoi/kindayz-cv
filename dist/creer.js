@@ -39,6 +39,10 @@
       }));
     });
     form.querySelectorAll('h1[data-she]').forEach((h) => h.textContent = she() ? h.dataset.she : h.dataset.he);
+    // Les textes d'aide des champs suivent aussi le genre de la personne présentée.
+    const f = she();
+    form.querySelector('[name=caractere]').placeholder = f ? 'Son caractère, ce qu’on remarque quand on la connaît bien…' : 'Son caractère, ce qu’on remarque quand on le connaît bien…';
+    form.querySelector('[name=souvenir]').placeholder = f ? 'Un moment vécu ensemble qui la résume…' : 'Un moment vécu ensemble qui le résume…';
   }
 
   // Aperçu en direct : la même carte que dans la liste des CV.
