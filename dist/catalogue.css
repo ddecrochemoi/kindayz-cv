@@ -42,7 +42,9 @@ dialog.cv .in{padding:30px}dialog.cv h2{font:400 28px 'DM Serif Display',serif;c
 .grid-card,.swipe-card{flex-direction:row;padding:0;background:#fff;border-color:var(--edge);overflow:hidden}
 .grid-card{transition:transform .2s,box-shadow .2s}.grid-card:hover{transform:translateY(-3px);box-shadow:0 14px 34px #5b29331f}
 .spine{flex:0 0 76px;background:linear-gradient(160deg,var(--soft),var(--tint));display:grid;place-items:center;overflow:hidden}
-.spine img{width:100%;height:100%;object-fit:cover;object-position:left center;display:block}
+/* On ne montre que le coin haut-gauche de l'affiche, agrandi : le décor, sans les titres imprimés. */
+.spine{position:relative}
+.spine img{position:absolute;left:0;top:0;height:240%;width:auto;max-width:none;display:block}
 .spine span{font-size:26px;color:var(--berry);opacity:.55}
 .card-main{flex:1;min-width:0;padding:20px 20px 18px;display:flex;flex-direction:column;position:relative}
 .grid-card h3,.swipe-card h3{font-size:21px;line-height:1.25;margin:10px 0 6px;cursor:pointer}
