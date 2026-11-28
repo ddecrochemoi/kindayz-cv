@@ -168,7 +168,7 @@ def plain(t): return re.sub(r"<[^>]+>", "", t)
 
 def footer_links(current=None):
     links = [("/", "Accueil")] + [(f"/{p['slug']}/", p["h1"]) for p in PAGES if p["slug"] != current]
-    links.append(("/confidentialite/", "Confidentialité"))
+    links += [("/mentions-legales/", "Mentions légales"), ("/confidentialite/", "Confidentialité")]
     return "".join(f'<a href="{u}">{e(t)}</a>' for u, t in links)
 
 def page(p):
@@ -204,12 +204,13 @@ def page(p):
 <main>{''.join(body)}
 <div class="box"><h2>Un proche mérite d’être rencontré ?</h2><p>Racontez-le dans un CV Kindayz, pour une rencontre amoureuse ou amicale. 4,99 € par CV, sans abonnement.</p><a class="cta" href="/#creation">Créer un CV pour un proche</a></div>
 <p class="note">{e(LAUNCH)}</p></main>
-<footer><nav aria-label="Autres pages">{footer_links(p['slug'])}</nav>Kindayz — les belles connexions commencent par un geste.</footer></body></html>
+<footer><nav aria-label="Autres pages">{footer_links(p['slug'])}</nav>Kindayz, une marque de Becool Studio — les belles connexions commencent par un geste.</footer></body></html>
 """
 
 PRIVACY = [
   ("Qui est responsable de vos données ?", [
-    "Le site kindayz.app est édité par <strong>Said Bezaiou — Becool Studio</strong>, responsable du traitement des données personnelles collectées sur le site.",
+    "Kindayz est une marque de <strong>Becool Studio</strong>, SAS au capital de 30 000 €, 16 rue du Faubourg Saint-Denis, 75010 Paris, SIREN 494 503 550. Becool Studio édite le site kindayz.app et est responsable du traitement des données personnelles qui y sont collectées.",
+    "Le service est réservé aux personnes majeures (18 ans et plus).",
     "Contact pour toute question ou demande : <a href=\"mailto:contact@kindayz.app\">contact@kindayz.app</a>.",
   ]),
   ("Quelles données collectons-nous ?", [
@@ -254,7 +255,47 @@ def privacy_page():
 <body><header><div class="bar"><a class="logo" href="/"><span>✳</span>kindayz.</a><a class="cta" href="/#creation">Créer un CV</a></div>
 <div class="hero"><div class="crumb"><a href="/">Kindayz</a> › {e(title)}</div><h1>{e(title)}</h1><p class="lead">{e(desc)}</p></div></header>
 <main>{body}<p class="note">Dernière mise à jour : {TODAY}.</p></main>
-<footer><nav aria-label="Autres pages">{footer_links()}</nav>Kindayz — les belles connexions commencent par un geste.</footer></body></html>
+<footer><nav aria-label="Autres pages">{footer_links()}</nav>Kindayz, une marque de Becool Studio — les belles connexions commencent par un geste.</footer></body></html>
+"""
+
+LEGAL = [
+  ("Éditeur du site", [
+    "Le site kindayz.app est édité par <strong>Becool Studio</strong>, société par actions simplifiée (SAS) au capital de 30 000 €.",
+    "Siège social : 16 rue du Faubourg Saint-Denis, 75010 Paris, France.",
+    "SIREN : 494 503 550.",
+    "Kindayz est une marque de Becool Studio.",
+    "Directeur de la publication : Said Bezaiou.",
+    "Contact : <a href=\"mailto:contact@kindayz.app\">contact@kindayz.app</a>.",
+  ]),
+  ("Hébergement", [
+    "Les pages du site sont hébergées par GitHub Pages — GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.",
+    "Les comptes et les données des CV sont hébergés par Supabase, dans l’Union européenne.",
+  ]),
+  ("Service et prix", [
+    "Kindayz permet de créer un « CV du lien », le portrait d’une personne écrit par un proche ou par elle-même, pour une rencontre amoureuse ou amicale. La création d’un CV coûte 4,99 € TTC, en un paiement unique, sans abonnement. Le paiement est assuré par Stripe et encaissé par Becool Studio.",
+    "Le service est réservé aux personnes majeures : la personne qui écrit le CV et la personne présentée doivent avoir 18 ans ou plus.",
+  ]),
+  ("Contenus publiés", [
+    "Chaque portrait est rédigé sous la responsabilité de son auteur, qui s’engage à ne pas y faire figurer d’élément permettant d’identifier la personne présentée. Pour signaler un contenu ou demander son retrait, écrivez à <a href=\"mailto:contact@kindayz.app\">contact@kindayz.app</a>.",
+  ]),
+  ("Propriété intellectuelle", [
+    "La marque Kindayz, les textes, les gabarits et les éléments graphiques du site appartiennent à Becool Studio. Toute reproduction sans autorisation est interdite.",
+  ]),
+  ("Données personnelles", [
+    "Le traitement de vos données est décrit dans les <a href=\"/confidentialite/\">règles de confidentialité</a>.",
+  ]),
+]
+
+def simple_page(slug, title, desc, sections):
+    url = f"{SITE}/{slug}/"
+    body = "".join(f"<h2>{e(t)}</h2>" + "".join(f"<p>{para}</p>" for para in paras) for t, paras in sections)
+    return f"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{e(title)} | Kindayz</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{url}">
+<link rel="stylesheet" href="/pages.css"></head>
+<body><header><div class="bar"><a class="logo" href="/"><span>✳</span>kindayz.</a><a class="cta" href="/#creation">Créer un CV</a></div>
+<div class="hero"><div class="crumb"><a href="/">Kindayz</a> › {e(title)}</div><h1>{e(title)}</h1><p class="lead">{e(desc)}</p></div></header>
+<main>{body}<p class="note">Dernière mise à jour : {TODAY}.</p></main>
+<footer><nav aria-label="Autres pages">{footer_links()}</nav>Kindayz, une marque de Becool Studio.</footer></body></html>
 """
 
 def home_head():
@@ -263,7 +304,8 @@ def home_head():
     idx = (DIST / "index.html").read_text(encoding="utf-8")
     faq = re.findall(r"<details><summary>(.*?)</summary><p>(.*?)</p></details>", idx)
     ld = [
-      {"@context": "https://schema.org", "@type": "Organization", "name": "Kindayz", "url": SITE + "/", "logo": OG, "email": "contact@kindayz.app",
+      {"@context": "https://schema.org", "@type": "Organization", "name": "Kindayz", "legalName": "Becool Studio", "url": SITE + "/", "logo": OG, "email": "contact@kindayz.app",
+       "address": {"@type": "PostalAddress", "streetAddress": "16 rue du Faubourg Saint-Denis", "postalCode": "75010", "addressLocality": "Paris", "addressCountry": "FR"},
        "description": "Kindayz propose des CV du lien : des portraits écrits par les proches pour provoquer des rencontres amoureuses ou amicales."},
       {"@context": "https://schema.org", "@type": "WebSite", "name": "Kindayz", "url": SITE + "/", "inLanguage": "fr"},
       {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
@@ -276,7 +318,7 @@ def home_head():
     # Remplace tout ce qui se trouve entre le viewport et <style> (titre, description, anciennes balises).
     new, n = re.subn(r'(<meta name="viewport"[^>]*>).*?(<style>)', lambda m: m.group(1) + head + m.group(2), idx, count=1, flags=re.S)
     assert n == 1
-    links = '<span class="foot-links">' + "".join(f'<a href="/{p["slug"]}/">{e(p["h1"])}</a>' for p in PAGES) + '<a href="/confidentialite/">Confidentialité</a></span>'
+    links = '<span class="foot-links">' + "".join(f'<a href="/{p["slug"]}/">{e(p["h1"])}</a>' for p in PAGES) + '<a href="/mentions-legales/">Mentions légales</a><a href="/confidentialite/">Confidentialité</a></span>'
     new = re.sub(r'<span class="foot-links">.*?</span>', "", new, flags=re.S)
     assert new.count("<footer>") == 1
     new = new.replace("<footer>", "<footer>" + links, 1)
@@ -291,8 +333,10 @@ def main():
         (d / "index.html").write_text(page(p), encoding="utf-8")
     (DIST / "confidentialite").mkdir(exist_ok=True)
     (DIST / "confidentialite" / "index.html").write_text(privacy_page(), encoding="utf-8")
+    (DIST / "mentions-legales").mkdir(exist_ok=True)
+    (DIST / "mentions-legales" / "index.html").write_text(simple_page("mentions-legales", "Mentions légales", "Qui édite et héberge le site kindayz.app, et comment nous contacter.", LEGAL), encoding="utf-8")
     home_head()
-    urls = [SITE + "/"] + [f"{SITE}/{p['slug']}/" for p in PAGES] + [SITE + "/confidentialite/"]
+    urls = [SITE + "/"] + [f"{SITE}/{p['slug']}/" for p in PAGES] + [SITE + "/mentions-legales/", SITE + "/confidentialite/"]
     (DIST / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
         "".join(f"  <url><loc>{u}</loc><lastmod>{TODAY}</lastmod></url>\n" for u in urls) + "</urlset>\n", encoding="utf-8")
     (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /compte.html\nDisallow: /merci.html\nDisallow: /paiement-annule.html\nDisallow: /validation.html\n\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
@@ -304,7 +348,8 @@ def main():
       "- Anonymat : le portrait ne contient ni nom, ni coordonnées, ni photo obligatoire.",
       "- Validation : facultative. Si la personne présentée valide son CV, on peut lui écrire directement ; sinon les messages vont à la personne qui a écrit le CV.",
       "- Prix : 4,99 € par CV, paiement unique, sans abonnement.",
-      "- Langue : français. Contact : contact@kindayz.app.",
+      "- Langue : français. Service réservé aux personnes majeures (18 ans et plus).",
+      "- Éditeur : Becool Studio (SAS, Paris), dont Kindayz est une marque. Contact : contact@kindayz.app.",
       f"- État ({TODAY}) : {LAUNCH}", "",
       "## Pages"] + [f"- [{p['h1']}]({SITE}/{p['slug']}/) : {p['desc']}" for p in PAGES] + [f"- [Accueil]({SITE}/) : présentation du concept et création d’un CV.", ""]
     (DIST / "llms.txt").write_text("\n".join(llms), encoding="utf-8")
