@@ -33,6 +33,14 @@ Deno.serve(async (req: Request) => {
     .order("paid_at", { ascending: false }).limit(200);
   if (error) return out({ error: "storage_failed" }, 500);
 
+  // Ajouts des proches, uniquement ceux que l'auteur a acceptés.
+  const extra: Record<string, { relation: string; body: string }[]> = {};
+  const ids = (data ?? []).map((c) => c.id);
+  if (ids.length) {
+    const { data: adds } = await db.from("kindayz_contributions").select("cv_id,relation,body").in("cv_id", ids).eq("status", "approved").order("created_at", { ascending: true });
+    for (const a of adds ?? []) (extra[a.cv_id] ??= []).push({ relation: a.relation, body: a.body });
+  }
+
   return out({
     test,
     cvs: (data ?? []).map((c) => ({
@@ -46,6 +54,7 @@ Deno.serve(async (req: Request) => {
       gabarit: c.gabarit,
       validated: c.validation_status === "validated",
       direct: c.contact_mode === "direct" && !!c.subject_user_id,
+      contributions: extra[c.id] ?? [],
     })),
   }, 200);
 });

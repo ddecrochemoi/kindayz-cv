@@ -420,3 +420,5 @@ verify_jwt = false
 verify_jwt = false
 [functions.kindayz-stripe-webhook]
 verify_jwt = false
+[functions.kindayz-contributions]
+verify_jwt = false

@@ -1,0 +1,65 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-lcfhAAKAadXMDsnPUA9y8PSBMXjGEwP4vaxgE9jbHXQ='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://dqzbblsexdvgnycidbtb.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#311321"><script src="/guard.js"></script><script src="/promo.js" defer></script><script src="/nav.js" defer></script><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>Kindayz — Ajoutez votre voix à ce portrait</title>
+<link rel="stylesheet" href="/pages.css"><link rel="stylesheet" href="/kindayz-auth.css"><link rel="stylesheet" href="/creer.css"></head>
+<body><header><div class="bar"><a class="logo" href="/">kindayz</a><a class="cta" href="/compte.html">Mon espace</a></div></header>
+<main class="creer" style="max-width:680px">
+<h1 id="title">Chargement…</h1><p class="sub" id="intro"></p>
+<div class="preview-full" id="about" hidden></div>
+<form id="form" novalidate hidden>
+<h2>Vous êtes…</h2><div class="chips" id="relations" role="radiogroup" aria-label="Votre lien avec la personne"></div>
+<h2 id="q">Qu’aimeriez-vous ajouter ?</h2><p class="sub">Une anecdote, un trait de caractère, ce que vous admirez. Deux ou trois phrases suffisent.</p>
+<div class="starters" id="starters"></div>
+<textarea name="body" maxlength="500" rows="5" placeholder="Votre regard sur cette personne…"></textarea><p class="counter" id="counter">0 / 500</p>
+<label class="check"><input type="checkbox" name="anonyme"><span>Je confirme que mon texte ne contient aucun élément permettant d’identifier la personne (nom, photo, coordonnées, lieu précis).</span></label>
+<div class="auth-box" id="auth-box"></div>
+<p class="error" id="err" role="alert" hidden></p>
+<div class="actions end"><button type="submit" id="send">Ajouter ma voix</button></div>
+<p class="sub small">Votre texte apparaîtra sur le portrait, signé de votre lien avec la personne, après l’accord de celui ou celle qui vous a invité.</p>
+</form>
+<div class="preview-full" id="done" hidden><h2>Merci !</h2><p>Votre texte a bien été transmis. Il apparaîtra sur le portrait dès que la personne qui vous a invité l’aura accepté.</p><p><a href="/cv-de-l-amour/">Découvrir d’autres portraits →</a></p></div>
+</main>
+<script src="/kindayz-auth.js"></script>
+<script>
+(async function(){
+  const API='https://dqzbblsexdvgnycidbtb.supabase.co/functions/v1/kindayz-contributions', KEEP='kindayz_invitation';
+  const $=s=>document.querySelector(s);
+  const ERR={auth_required:'Connectez-vous ou créez votre compte pour signer votre texte.',own_cv:'Ce portrait est le vôtre, ou parle de vous : vous ne pouvez pas y ajouter votre voix.',already_contributed:'Vous avez déjà ajouté votre voix à ce portrait.',full:'Ce portrait a déjà ses trois voix.',invalid_relation:'Indiquez votre lien avec la personne.',invalid_body:'Écrivez au moins une phrase (500 caractères au maximum).',confirmation_required:'Cochez la case de confirmation.'};
+  const RELATIONS=['Son ami','Son amie','Sa sœur','Son frère','Sa mère','Son père','Sa cousine','Son cousin','Sa collègue','Son collègue','Un autre proche'];
+  let jeton=new URLSearchParams(location.search).get('jeton')||'';
+  try{if(!jeton)jeton=localStorage.getItem(KEEP)||'';localStorage.removeItem(KEEP)}catch(e){}
+  const title=$('#title'),intro=$('#intro'),form=$('#form'),err=$('#err'),body=form.querySelector('[name=body]');
+  function fail(t,m){title.textContent=t;intro.textContent=m;form.hidden=true}
+  if(!/^[a-f0-9]{64}$/.test(jeton)){fail('Lien invalide','Cette invitation est introuvable ou n’est plus valable.');return}
+  let info;
+  try{const r=await fetch(API+'?jeton='+jeton,{cache:'no-store'});if(!r.ok){fail('Lien invalide','Cette invitation est introuvable ou n’est plus valable.');return}info=await r.json()}catch(e){fail('Connexion impossible','Rechargez la page dans un instant.');return}
+  history.replaceState(null,'',location.pathname);
+  const she=info.cv.genre==='f',amitie=info.cv.intention==='Rencontre amicale';
+  title.textContent='Ajoutez votre voix à ce portrait';
+  intro.textContent=info.cv.relation+' a écrit le portrait d’'+(she?'une proche':'un proche')+' pour '+(amitie?'une rencontre amicale':'une rencontre amoureuse')+', et vous invite à le compléter.';
+  const about=$('#about');about.hidden=false;
+  const q=document.createElement('p');q.textContent='« '+info.cv.hook+' »';q.style.cssText='font:400 20px/1.35 "DM Serif Display",serif;color:#59263b;margin:0';
+  const who=document.createElement('p');who.className='sub small';who.style.margin='6px 0 0';who.textContent='— '+info.cv.relation.toLowerCase()+', qui a écrit ce portrait';about.append(q,who);
+  if(info.places<=0){fail('Ce portrait est complet','Il a déjà ses trois voix. Merci d’avoir voulu y participer !');about.hidden=false;return}
+  form.hidden=false;
+  RELATIONS.forEach(r=>{const l=document.createElement('label');l.className='chip-r';const i=document.createElement('input');i.type='radio';i.name='relation';i.value=r;l.append(i,r);$('#relations').append(l)});
+  [(she?'Elle':'Il')+' est du genre à ','Je me souviens du jour où ','Ce que j’admire chez '+(she?'elle':'lui')+', c’est '].forEach(t=>{const b=document.createElement('button');b.type='button';b.className='starter';b.textContent=t.trim()+'…';b.addEventListener('click',()=>{body.value=(body.value&&!body.value.endsWith(' ')?body.value+' ':body.value)+t;body.focus();$('#counter').textContent=body.value.length+' / 500'});$('#starters').append(b)});
+  body.addEventListener('input',()=>$('#counter').textContent=body.value.length+' / 500');
+  // Brouillon gardé le temps d'une connexion.
+  const DRAFT='kindayz_invitation_brouillon';
+  try{const d=JSON.parse(localStorage.getItem(DRAFT)||'null');if(d){body.value=d.body||'';form.querySelectorAll('[name=relation]').forEach(r=>r.checked=r.value===d.relation);form.querySelector('[name=anonyme]').checked=!!d.anonyme;$('#counter').textContent=body.value.length+' / 500';localStorage.removeItem(DRAFT)}}catch(e){}
+  let logged=false;
+  KindayzAuth.mount($('#auth-box'),{title:'Pour signer votre texte : connectez-vous ou créez votre compte',redirectTo:location.origin+'/contribuer.html',
+    beforeLeave:()=>{try{localStorage.setItem(KEEP,jeton);localStorage.setItem(DRAFT,JSON.stringify({body:body.value,relation:(new FormData(form)).get('relation')||'',anonyme:form.querySelector('[name=anonyme]').checked}))}catch(e){}},
+    onChange:s=>{logged=!!s}}).catch(()=>{});
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();err.hidden=true;
+    const d=new FormData(form),payload={jeton,relation:d.get('relation')||'',body:body.value.trim(),anonyme:d.get('anonyme')==='on'};
+    const show=m=>{err.textContent=m;err.hidden=false};
+    if(!payload.relation)return show(ERR.invalid_relation);if(payload.body.length<10)return show(ERR.invalid_body);if(!payload.anonyme)return show(ERR.confirmation_required);if(!logged)return show(ERR.auth_required);
+    $('#send').disabled=true;
+    try{const t=await KindayzAuth.token();const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json',authorization:'Bearer '+t},body:JSON.stringify(payload)});const j=await r.json();
+      if(!r.ok){show(ERR[j.error]||'Votre texte n’a pas pu être envoyé. Réessayez.');$('#send').disabled=false;return}
+      form.hidden=true;$('#done').hidden=false;title.textContent='C’est envoyé';intro.textContent='';
+    }catch(x){show('Connexion impossible. Réessayez dans un instant.');$('#send').disabled=false}
+  });
+})();
+</script></body></html>

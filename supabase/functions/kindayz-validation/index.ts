@@ -44,8 +44,9 @@ async function mailAuthor(db: Db, ownerId: string) {
 }
 
 // deno-lint-ignore no-explicit-any
-function view(cv: any) {
+function view(cv: any, contributions: unknown[] = []) {
   return {
+    contributions,
     validation: cv.validation_status,
     contact: cv.contact_mode,
     linked: !!cv.subject_user_id,
@@ -84,7 +85,10 @@ Deno.serve(async (req: Request) => {
   const db: Db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const { data: cv } = await db.from("kindayz_cv").select(FIELDS).eq("validation_token", token).maybeSingle();
   if (!cv || cv.status !== "paid") return out({ error: "not_found" }, 404);
-  if (req.method === "GET") return out(view(cv), 200);
+  // La personne voit aussi les ajouts des autres proches, une fois acceptés par l'auteur.
+  const { data: adds } = await db.from("kindayz_contributions").select("relation,body").eq("cv_id", cv.id).eq("status", "approved").order("created_at", { ascending: true });
+  const contributions = (adds ?? []).map((a: { relation: string; body: string }) => ({ relation: REL[a.relation] ?? "un de vos proches", body: a.body }));
+  if (req.method === "GET") return out(view(cv, contributions), 200);
 
   const patch: Record<string, unknown> = {};
   let correction = false;
@@ -117,5 +121,5 @@ Deno.serve(async (req: Request) => {
   const { data: upd, error } = await db.from("kindayz_cv").update(patch).eq("id", cv.id).select(FIELDS).single();
   if (error || !upd) return out({ error: "storage_failed" }, 500);
   if (correction) await mailAuthor(db, cv.owner_id);
-  return out(view(upd), 200);
+  return out(view(upd, contributions), 200);
 });

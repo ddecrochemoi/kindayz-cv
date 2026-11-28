@@ -104,7 +104,7 @@ def main():
     code, j = call("GET", FN + "/kindayz-public?intention=amour")
     pub = [c for c in j.get("cvs", []) if c["id"] == cv_id] if code == 200 else []
     check("le CV apparaît dans la liste publique", len(pub) == 1, (code, j))
-    check("la liste publique n'expose ni e-mail ni compte ni prénom", pub and set(pub[0]) == {"id", "genre", "relation", "caractere", "passions", "souvenir", "defaut", "gabarit", "validated", "direct"} and "Claire" not in json.dumps(pub), pub[:1])
+    check("la liste publique n'expose ni e-mail ni compte ni prénom", pub and set(pub[0]) == {"id", "genre", "relation", "caractere", "passions", "souvenir", "defaut", "gabarit", "validated", "direct", "contributions"} and "Claire" not in json.dumps(pub), pub[:1])
     check("absent de la liste amitié", cv_id not in [c["id"] for c in call("GET", FN + "/kindayz-public?intention=amitie")[1].get("cvs", [])])
 
     print("== Validation par la personne présentée")
@@ -204,6 +204,48 @@ def main():
     code, j = call("POST", V, body={"token": t3, "contact": "via_author"})
     check("elle peut revenir à l'intermédiaire", code == 200 and j["contact"] == "via_author", (code, j))
     check("la liste publique n'annonce plus le contact direct", any(c["id"] == e_cv and not c["direct"] for c in call("GET", FN + "/kindayz-public?intention=amour")[1]["cvs"]))
+
+    print("== Portrait à plusieurs voix")
+    K = FN + "/kindayz-contributions"; ACC = FN + "/kindayz-account"
+    F1, f1_id, _ = signup("proche1"); F2, f2_id, _ = signup("proche2"); F3, f3_id, _ = signup("proche3")
+    check("un autre compte ne peut pas créer l'invitation", call("POST", ACC, B, {"action": "invite", "id": e_cv})[0] == 404)
+    code, j = call("POST", ACC, E, {"action": "invite", "id": e_cv})
+    check("l'auteur obtient un lien d'invitation", code == 200 and "/contribuer.html?jeton=" in j.get("invite_url", ""), (code, j))
+    jeton = j["invite_url"].split("jeton=")[1]
+    check("le lien reste le même si on le redemande", call("POST", ACC, E, {"action": "invite", "id": e_cv})[1]["invite_url"].endswith(jeton))
+    check("jeton d'invitation inconnu → 404", call("GET", K + "?jeton=" + "0" * 64)[0] == 404)
+    code, j = call("GET", K + "?jeton=" + jeton)
+    check("l'invité voit de quoi il s'agit, 2 places", code == 200 and j["places"] == 2 and j["cv"]["relation"] == "Son ami" and j["cv"]["hook"], (code, j))
+    check("l'invitation n'expose ni e-mail ni texte complet", set(j["cv"]) == {"intention", "genre", "relation", "hook"})
+    add = {"jeton": jeton, "relation": "Son collègue", "body": "Au bureau, c'est lui qui pense à l'anniversaire de tout le monde.", "anonyme": True}
+    check("ajouter sans connexion → 401", call("POST", K, body=add)[0] == 401)
+    check("l'auteur ne peut pas s'ajouter lui-même", call("POST", K, E, add)[1].get("error") == "own_cv")
+    check("la personne présentée non plus", call("POST", K, P, add)[1].get("error") == "own_cv")
+    check("lien inventé refusé", call("POST", K, F1, dict(add, relation="Son patron"))[0] == 400)
+    check("texte trop court refusé", call("POST", K, F1, dict(add, body="court"))[0] == 400)
+    check("sans confirmation d'anonymat refusé", call("POST", K, F1, dict(add, anonyme=False))[0] == 400)
+    check("un proche ajoute sa voix", call("POST", K, F1, add)[0] == 200)
+    check("un seul ajout par proche", call("POST", K, F1, add)[1].get("error") == "already_contributed")
+    pub = lambda: [c for c in call("GET", FN + "/kindayz-public?intention=amour")[1]["cvs"] if c["id"] == e_cv][0]
+    check("l'ajout n'est pas public avant l'accord de l'auteur", pub()["contributions"] == [])
+    mine = call("GET", ACC, E)[1]["cvs"][0]
+    check("l'auteur voit l'ajout en attente dans son espace", len(mine["contributions"]) == 1 and mine["contributions"][0]["status"] == "pending" and mine["invite_url"], mine.get("contributions"))
+    cid = mine["contributions"][0]["id"]
+    check("un autre compte ne peut pas l'accepter", call("POST", ACC, B, {"action": "moderate", "contribution_id": cid, "decision": "approve"})[0] == 404)
+    call("POST", V, P, {"token": t3, "portrait": "approve"})
+    check("l'auteur accepte l'ajout", call("POST", ACC, E, {"action": "moderate", "contribution_id": cid, "decision": "approve"})[0] == 200)
+    check("l'ajout devient public, signé par le lien du proche", pub()["contributions"] == [{"relation": "Son collègue", "body": add["body"]}], pub()["contributions"])
+    check("un ajout sur un CV validé remet la validation en attente", pub()["validated"] is False)
+    check("la personne présentée voit l'ajout sur sa page", call("GET", V + "?token=" + t3)[1]["contributions"] == [{"relation": "votre collègue", "body": add["body"]}])
+    call("POST", K, F2, dict(add, relation="Sa sœur", body="Petit, il partageait toujours son goûter avec moi."))
+    check("il reste 0 place après deux ajouts", call("GET", K + "?jeton=" + jeton)[1]["places"] == 0)
+    check("un troisième proche est refusé (complet)", call("POST", K, F3, dict(add, relation="Son cousin"))[1].get("error") == "full")
+    cid2 = [c for c in call("GET", ACC, E)[1]["cvs"][0]["contributions"] if c["status"] == "pending"][0]["id"]
+    check("l'auteur refuse un ajout", call("POST", ACC, E, {"action": "moderate", "contribution_id": cid2, "decision": "reject"})[0] == 200)
+    check("l'ajout refusé n'est jamais public", len(pub()["contributions"]) == 1)
+    check("un ajout refusé libère une place", call("GET", K + "?jeton=" + jeton)[1]["places"] == 1)
+    code, _ = call("GET", f"{API}/rest/v1/kindayz_contributions?select=*&limit=1", token=A, headers={"apikey": ANON}, origin=None)
+    check("un utilisateur connecté ne lit pas les ajouts directement", code in (401, 403), code)
 
     print("== Paiement : avis de Stripe (simulé, signé avec un secret local)")
     W = FN + "/kindayz-stripe-webhook"

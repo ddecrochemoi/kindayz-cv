@@ -31,6 +31,7 @@
   }
   function badges(p) {
     const b = el('div', { className: 'badges' }, [el('span', { className: 'badge-soft', textContent: label(p) })]);
+    if (p.voices > 1) b.append(el('span', { className: 'badge-soft', textContent: p.voices + ' voix', title: 'Ce portrait est écrit par ' + p.voices + ' proches.' }));
     if (p.validated) b.append(el('span', { className: 'badge-ok', textContent: '✓ Validé par la personne', title: 'La personne présentée a lu et validé ce portrait.' }));
     return b;
   }
@@ -39,7 +40,13 @@
     const paras = [c.caractere, (she ? 'Ce qu’elle aime : ' : 'Ce qu’il aime : ') + c.passions];
     if (c.souvenir) paras.push(c.souvenir);
     if (c.defaut) paras.push('Son petit défaut : ' + c.defaut);
-    return { id: 'cv-' + c.id, gender: c.genre, paras, author: (she ? 'Présentée par ' : 'Présenté par ') + c.relation.toLowerCase(), validated: c.validated, direct: !!c.direct, demo: false, art: GABARITS[c.gabarit] || '', hook: hook(c.caractere), defaut: c.defaut || '' };
+    // Les autres proches invités par l'auteur : chaque ajout est signé de leur lien avec la personne.
+    const voices = c.contributions || [];
+    voices.forEach((v) => paras.push(v.relation + ' ajoute : ' + v.body));
+    const others = voices.map((v) => v.relation.toLowerCase());
+    const signed = [c.relation.toLowerCase()].concat(others);
+    const authors = signed.length > 1 ? signed.slice(0, -1).join(', ') + ' et ' + signed[signed.length - 1] : signed[0];
+    return { id: 'cv-' + c.id, gender: c.genre, paras, author: (she ? 'Présentée par ' : 'Présenté par ') + authors, voices: voices.length + 1, validated: c.validated, direct: !!c.direct, demo: false, art: GABARITS[c.gabarit] || '', hook: hook(c.caractere), defaut: c.defaut || '' };
   }
   function fromDemo(p) { return { id: 'ex-' + p.id, gender: p.gender, paras: p.paras, author: p.author, validated: false, demo: true, art: '', hook: hook(p.paras[0]), defaut: '' }; }
 
