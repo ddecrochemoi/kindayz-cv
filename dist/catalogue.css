@@ -57,3 +57,13 @@ dialog.cv .in{padding:30px}dialog.cv h2{font:400 28px 'DM Serif Display',serif;c
 .stamp{top:16px}.stamp.yes{right:14px}.stamp.no{left:14px}
 dialog.cv .badges{margin-bottom:4px}
 @media(max-width:480px){.spine{flex-basis:54px}.card-main{padding:16px 14px}}
+
+/* --- Carrousel : une carte à la fois, la suivante arrive par la droite --- */
+.deck{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;position:static;height:auto;max-width:none;margin:10px -6vw 0;padding:8px calc(50% + 6vw - min(43vw,210px)) 16px;touch-action:pan-x pan-y}
+.deck::-webkit-scrollbar{display:none}
+.deck .swipe-card{position:relative;inset:auto;flex:0 0 min(86vw,420px);height:min(70vh,560px);scroll-snap-align:center;scroll-snap-stop:always;cursor:default;user-select:auto}
+.deck .swipe-card .card-main{overflow:hidden}.deck .swipe-card .body{overflow:auto;flex:1}
+.deck .empty{flex:1}
+.deck-actions{align-items:center;gap:18px;margin:14px 0 4px}
+.deck-actions .round{padding:12px 20px;min-width:52px}
+#pos{font:700 14px 'DM Sans',sans-serif;color:var(--berry);min-width:64px;text-align:center}

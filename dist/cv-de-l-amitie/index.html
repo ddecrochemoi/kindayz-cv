@@ -9,9 +9,9 @@
 <div class="cat-tools"><label>Rechercher<input id="f-search" type="search" placeholder="Un loisir, une qualité…"></label><label>Portraits<select id="f-gender"><option value="tous">Tous</option><option value="f">Elles</option><option value="m">Ils</option></select></label></div>
 <div class="tabs" role="tablist"><button type="button" role="tab" data-view="swipe" aria-selected="true">Faire défiler</button><button type="button" role="tab" data-view="list">Tous les portraits</button><button type="button" role="tab" data-view="favs" id="t-favs">Mes favoris (0)</button></div>
 <p class="info" id="cat-info" aria-live="polite">Chargement des portraits…</p>
-<section id="p-swipe"><div class="deck" id="deck"></div>
-<div class="deck-actions"><button class="round" type="button" id="b-pass">✕ Passer</button><button class="round" type="button" id="b-read">Lire le CV</button><button class="round primary" type="button" id="b-keep">♡ Garder</button></div>
-<p class="hint">Faites glisser vers la droite pour garder un portrait dans vos favoris, vers la gauche pour passer. Au clavier : flèches ← et →.</p></section>
+<section id="p-swipe"><div class="deck" id="deck" tabindex="0" aria-label="Portraits, à faire défiler"></div>
+<div class="deck-actions"><button class="round" type="button" id="b-prev" aria-label="Portrait précédent">←</button><span id="pos" aria-live="polite"></span><button class="round primary" type="button" id="b-next" aria-label="Portrait suivant">→</button></div>
+<p class="hint">Faites glisser pour passer d’un portrait à l’autre. Touchez ♡ pour garder celui qui vous plaît.</p></section>
 <section id="p-list" hidden><div class="grid" id="grid"></div></section>
 <section id="p-favs" hidden><div class="grid" id="favs"></div><p class="hint">Vos favoris sont enregistrés sur cet appareil uniquement.</p></section>
 <dialog class="cv" id="cv-dialog"><div class="in" id="cv-body"></div></dialog>

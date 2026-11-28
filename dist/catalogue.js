@@ -4,7 +4,7 @@
   const KIND = root.dataset.kind;                      // "amour" | "amitie"
   const TEST = new URLSearchParams(location.search).get('test') === '1';
   const API = 'https://dqzbblsexdvgnycidbtb.supabase.co/functions/v1/kindayz-public';
-  const FAV_KEY = 'kindayz_favoris_' + KIND, SEEN_KEY = 'kindayz_vus_' + KIND;
+  const FAV_KEY = 'kindayz_favoris_' + KIND;
   const $ = (s) => root.querySelector(s);
   const el = (tag, props, kids) => { const e = Object.assign(document.createElement(tag), props || {}); (kids || []).forEach((k) => e.append(k)); return e; };
   const load = (k) => { try { return new Set(JSON.parse(localStorage.getItem(k) || '[]')); } catch (e) { return new Set(); } };
@@ -12,7 +12,7 @@
 
   // Téléphone : on fait défiler les portraits un par un (swipe). Ordinateur : on les voit tous en grille.
   const PHONE = window.matchMedia('(max-width: 760px)').matches;
-  let all = [], favs = load(FAV_KEY), seen = load(SEEN_KEY), view = PHONE ? 'swipe' : 'list';
+  let all = [], favs = load(FAV_KEY), view = PHONE ? 'swipe' : 'list';
   const search = $('#f-search'), gender = $('#f-gender'), info = $('#cat-info');
   const deck = $('#deck'), grid = $('#grid'), favGrid = $('#favs');
 
@@ -82,45 +82,43 @@
     return el('div', { className: 'empty' }, kids);
   }
 
-  /* ---- Swipe ---- */
-  function queue() { return filtered().filter((p) => !seen.has(p.id) && !favs.has(p.id)); }
-  function decide(p, keep, card) {
-    if (keep) { favs.add(p.id); save(FAV_KEY, favs); } else { seen.add(p.id); save(SEEN_KEY, seen); }
-    if (card) { card.style.transform = 'translateX(' + (keep ? 520 : -520) + 'px) rotate(' + (keep ? 18 : -18) + 'deg)'; card.style.opacity = '0'; }
-    counts(); setTimeout(renderDeck, card ? 230 : 0);
-  }
-  function swipeCard(p, top) {
-    const yes = el('span', { className: 'stamp yes', textContent: 'FAVORI' }), no = el('span', { className: 'stamp no', textContent: 'PASSER' });
+  /* ---- Carrousel : les portraits défilent de droite à gauche, un à la fois ---- */
+  const posEl = $('#pos'), prevBtn = $('#b-prev'), nextBtn = $('#b-next');
+  function slide(p) {
     const body = el('div', { className: 'body' }); p.paras.forEach((t) => body.append(el('p', { textContent: t })));
-    const card = el('article', { className: 'swipe-card' + (top ? '' : ' behind') }, [spine(p), el('div', { className: 'card-main' }, [yes, no, badges(p), el('h3', { textContent: title(p) }), el('p', { className: 'who', textContent: p.author }), body])]);
-    if (!top) return card;
-    let x0 = null, dx = 0;
-    card.addEventListener('pointerdown', (e) => { if (e.target.closest('a,button')) return; x0 = e.clientX; dx = 0; card.classList.add('drag'); card.setPointerCapture(e.pointerId); });
-    card.addEventListener('pointermove', (e) => { if (x0 === null) return; dx = e.clientX - x0; card.style.transform = 'translateX(' + dx + 'px) rotate(' + dx / 18 + 'deg)'; yes.style.opacity = Math.max(0, Math.min(1, dx / 90)); no.style.opacity = Math.max(0, Math.min(1, -dx / 90)); });
-    const end = () => { if (x0 === null) return; x0 = null; card.classList.remove('drag'); if (Math.abs(dx) > 110) decide(p, dx > 0, card); else { card.style.transform = ''; yes.style.opacity = no.style.opacity = 0; } };
-    card.addEventListener('pointerup', end); card.addEventListener('pointercancel', end);
+    const h = el('h3', { textContent: title(p) });
+    const card = el('article', { className: 'swipe-card' }, [spine(p), el('div', { className: 'card-main' }, [badges(p), h, el('p', { className: 'who', textContent: p.author }), body, el('div', { className: 'card-actions' }, [favButton(p), chatLink(p)])])]);
+    h.addEventListener('click', () => open(p));
     return card;
   }
-  let current = null, currentCard = null;
-  function renderDeck() {
-    deck.replaceChildren(); const q = queue(); current = q[0] || null; currentCard = null;
-    $('#b-pass').disabled = $('#b-keep').disabled = $('#b-read').disabled = !current;
-    if (!current) {
-      deck.append(emptyBox(all.length ? 'Vous avez parcouru tous les portraits correspondant à vos filtres.' : (KIND === 'amitie' ? 'Les premiers CV de l’amitié arrivent. Et si vous publiiez le premier ? C’est offert avec le code KINDAYZ27 jusqu’au 31 décembre.' : 'Les premiers CV de l’amour arrivent. Et si vous publiiez le premier ? C’est offert avec le code KINDAYZ27 jusqu’au 31 décembre.'), true));
-      const again = el('button', { className: 'pill', type: 'button', textContent: 'Revoir les portraits passés' });
-      again.addEventListener('click', () => { seen = new Set(); save(SEEN_KEY, seen); renderDeck(); });
-      if (all.length && seen.size) deck.firstChild.append(again);
-      return;
-    }
-    if (q[1]) deck.append(swipeCard(q[1], false));
-    currentCard = swipeCard(current, true); deck.append(currentCard);
+  function current() {
+    const kids = [...deck.querySelectorAll('.swipe-card')]; if (!kids.length) return -1;
+    const mid = deck.scrollLeft + deck.clientWidth / 2; let best = 0, dist = Infinity;
+    kids.forEach((k, i) => { const d = Math.abs(k.offsetLeft + k.offsetWidth / 2 - mid); if (d < dist) { dist = d; best = i; } });
+    return best;
   }
-  $('#b-pass').addEventListener('click', () => current && decide(current, false, currentCard));
-  $('#b-keep').addEventListener('click', () => current && decide(current, true, currentCard));
-  $('#b-read').addEventListener('click', () => current && open(current));
+  function updatePos() {
+    const n = deck.querySelectorAll('.swipe-card').length, i = current();
+    posEl.textContent = n ? (i + 1) + ' / ' + n : '';
+    prevBtn.disabled = i <= 0; nextBtn.disabled = i < 0 || i >= n - 1;
+  }
+  function go(d) {
+    const kids = [...deck.querySelectorAll('.swipe-card')], i = Math.max(0, Math.min(kids.length - 1, current() + d));
+    if (kids[i]) deck.scrollTo({ left: kids[i].offsetLeft + kids[i].offsetWidth / 2 - deck.clientWidth / 2, behavior: 'smooth' });
+  }
+  function renderDeck() {
+    deck.replaceChildren(); const f = filtered();
+    if (!f.length) deck.append(emptyBox(all.length ? 'Aucun portrait ne correspond à votre recherche.' : (KIND === 'amitie' ? 'Les premiers CV de l’amitié arrivent. Et si vous publiiez le premier ? C’est offert avec le code KINDAYZ27 jusqu’au 31 décembre.' : 'Les premiers CV de l’amour arrivent. Et si vous publiiez le premier ? C’est offert avec le code KINDAYZ27 jusqu’au 31 décembre.'), true));
+    else f.forEach((p) => deck.append(slide(p)));
+    deck.scrollLeft = 0; updatePos();
+  }
+  let ticking = false;
+  deck.addEventListener('scroll', () => { if (ticking) return; ticking = true; requestAnimationFrame(() => { ticking = false; updatePos(); }); }, { passive: true });
+  prevBtn.addEventListener('click', () => go(-1));
+  nextBtn.addEventListener('click', () => go(1));
   document.addEventListener('keydown', (e) => {
-    if (view !== 'swipe' || !current || $('#cv-dialog').open || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
-    if (e.key === 'ArrowRight') decide(current, true, currentCard); if (e.key === 'ArrowLeft') decide(current, false, currentCard);
+    if (view !== 'swipe' || $('#cv-dialog').open || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+    if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1);
   });
 
   function counts() { $('#t-favs').textContent = 'Mes favoris (' + [...favs].filter((id) => all.some((p) => p.id === id)).length + ')'; }
