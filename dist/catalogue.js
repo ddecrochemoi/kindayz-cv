@@ -16,16 +16,34 @@
   const search = $('#f-search'), gender = $('#f-gender'), info = $('#cat-info');
   const deck = $('#deck'), grid = $('#grid'), favGrid = $('#favs');
 
+  const GABARITS = { 'Miami': 'miami', 'Notting Hill': 'notting', 'Paris romantique': 'paris', 'Voyage pastel': 'pastel', 'Jazz club': 'jazz', 'Road trip': 'road', 'Pop art': 'pop', 'Manga romantique': 'manga', 'Nouvelle Vague': 'nouvelle', 'Cinéma italien': 'italien', 'Hong Kong': 'hongkong' };
+  // Accroche : la première phrase du portrait, celle qui donne envie de lire la suite.
+  function hook(text) {
+    const first = (String(text || '').match(/^.*?[.!?…](?=\s|$)/) || [String(text || '')])[0].trim();
+    return first.length > 120 ? first.slice(0, 117).trimEnd() + '…' : first;
+  }
+  // Bande illustrée : le bord du gabarit choisi par l'auteur, ou un dégradé pour le gabarit neutre.
+  function spine(p) {
+    const d = el('div', { className: 'spine' });
+    if (p.art) { const i = el('img', { src: '/templates/' + p.art + '.webp', alt: '', loading: 'lazy' }); i.width = 800; i.height = 1131; d.append(i); }
+    else d.append(el('span', { textContent: KIND === 'amour' ? '♡' : '✳' }));
+    return d;
+  }
+  function badges(p) {
+    const b = el('div', { className: 'badges' }, [el('span', { className: 'badge-soft', textContent: label(p) })]);
+    if (p.validated) b.append(el('span', { className: 'badge-ok', textContent: '✓ Validé par la personne', title: 'La personne présentée a lu et validé ce portrait.' }));
+    return b;
+  }
   function fromServer(c) {
     const she = c.genre === 'f';
     const paras = [c.caractere, (she ? 'Ce qu’elle aime : ' : 'Ce qu’il aime : ') + c.passions];
     if (c.souvenir) paras.push(c.souvenir);
     if (c.defaut) paras.push('Son petit défaut : ' + c.defaut);
-    return { id: 'cv-' + c.id, gender: c.genre, paras, author: (she ? 'Présentée par ' : 'Présenté par ') + c.relation.toLowerCase(), validated: c.validated, demo: false };
+    return { id: 'cv-' + c.id, gender: c.genre, paras, author: (she ? 'Présentée par ' : 'Présenté par ') + c.relation.toLowerCase(), validated: c.validated, demo: false, art: GABARITS[c.gabarit] || '', hook: hook(c.caractere), defaut: c.defaut || '' };
   }
-  function fromDemo(p) { return { id: 'ex-' + p.id, gender: p.gender, paras: p.paras, author: p.author, validated: false, demo: true }; }
+  function fromDemo(p) { return { id: 'ex-' + p.id, gender: p.gender, paras: p.paras, author: p.author, validated: false, demo: true, art: '', hook: hook(p.paras[0]), defaut: '' }; }
 
-  function title(p) { return p.gender === 'f' ? 'Un portrait raconté par ses proches' : 'Une histoire racontée par ses proches'; }
+  function title(p) { return p.hook ? '« ' + p.hook + ' »' : (p.gender === 'f' ? 'Un portrait raconté par ses proches' : 'Une histoire racontée par ses proches'); }
   function label(p) { return (KIND === 'amour' ? '♡ CV de l’amour' : '✳ CV de l’amitié') + (p.demo ? ' · exemple' : ''); }
   function chatLink(p) {
     // Les messages arrivent dans l'espace du proche qui a écrit le CV (messagerie Kindayz).
@@ -44,15 +62,19 @@
   }
   function open(p) {
     const d = $('#cv-dialog'), box = $('#cv-body'); box.replaceChildren();
-    box.append(el('span', { className: 'tagline', textContent: label(p) }), el('h2', { textContent: title(p) }), el('p', { className: 'who', textContent: p.author }));
+    box.append(badges(p), el('h2', { textContent: title(p) }), el('p', { className: 'who', textContent: p.author }));
     p.paras.forEach((t) => box.append(el('p', { textContent: t })));
     box.append(el('div', { className: 'card-actions' }, [chatLink(p), favButton(p), Object.assign(el('button', { type: 'button', textContent: 'Fermer' }), { onclick: () => d.close() })]));
     d.showModal();
   }
   function gridCard(p) {
     const more = el('button', { type: 'button', textContent: 'Lire le CV' }); more.addEventListener('click', () => open(p));
-    return el('article', { className: 'grid-card' }, [el('span', { className: 'tagline', textContent: label(p) }), el('h3', { textContent: title(p) }), el('p', { className: 'who', textContent: p.author }),
-      el('p', { className: 'clamp', textContent: p.paras[0] || '' }), el('div', { className: 'card-actions' }, [more, favButton(p), chatLink(p)])]);
+    const kids = [badges(p), el('h3', { textContent: title(p) }), el('p', { className: 'who', textContent: p.author })];
+    if (p.defaut) kids.push(el('p', { className: 'chipline', textContent: 'Son petit défaut : ' + p.defaut }));
+    kids.push(el('div', { className: 'card-actions' }, [more, favButton(p), chatLink(p)]));
+    const card = el('article', { className: 'grid-card' }, [spine(p), el('div', { className: 'card-main' }, kids)]);
+    card.querySelector('h3').addEventListener('click', () => open(p));
+    return card;
   }
   function emptyBox(text, withCta) {
     const kids = [el('p', { textContent: text })];
@@ -70,7 +92,7 @@
   function swipeCard(p, top) {
     const yes = el('span', { className: 'stamp yes', textContent: 'FAVORI' }), no = el('span', { className: 'stamp no', textContent: 'PASSER' });
     const body = el('div', { className: 'body' }); p.paras.forEach((t) => body.append(el('p', { textContent: t })));
-    const card = el('article', { className: 'swipe-card' + (top ? '' : ' behind') }, [yes, no, el('span', { className: 'tagline', textContent: label(p) }), el('h3', { textContent: title(p) }), el('p', { className: 'who', textContent: p.author }), body]);
+    const card = el('article', { className: 'swipe-card' + (top ? '' : ' behind') }, [spine(p), el('div', { className: 'card-main' }, [yes, no, badges(p), el('h3', { textContent: title(p) }), el('p', { className: 'who', textContent: p.author }), body])]);
     if (!top) return card;
     let x0 = null, dx = 0;
     card.addEventListener('pointerdown', (e) => { if (e.target.closest('a,button')) return; x0 = e.clientX; dx = 0; card.classList.add('drag'); card.setPointerCapture(e.pointerId); });

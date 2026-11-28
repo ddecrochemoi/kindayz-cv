@@ -34,3 +34,24 @@
 dialog.cv{border:0;border-radius:22px;padding:0;max-width:560px;width:92%}dialog.cv::backdrop{background:#31132199}
 dialog.cv .in{padding:30px}dialog.cv h2{font:400 28px 'DM Serif Display',serif;color:var(--berry);margin:8px 0}
 .switch{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin-top:8px}.switch a{color:var(--pink)}
+
+/* --- Cartes : couleur par univers (rose = amour, lavande = amitié), bande illustrée, accroche --- */
+#catalogue[data-kind=amour]{--tint:#fbeef1;--edge:#eebdca;--soft:#f6d9e0}
+#catalogue[data-kind=amitie]{--tint:#f1eff9;--edge:#cfc8e8;--soft:#e2ddf3}
+.grid{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+.grid-card,.swipe-card{flex-direction:row;padding:0;background:#fff;border-color:var(--edge);overflow:hidden}
+.grid-card{transition:transform .2s,box-shadow .2s}.grid-card:hover{transform:translateY(-3px);box-shadow:0 14px 34px #5b29331f}
+.spine{flex:0 0 76px;background:linear-gradient(160deg,var(--soft),var(--tint));display:grid;place-items:center;overflow:hidden}
+.spine img{width:100%;height:100%;object-fit:cover;object-position:left center;display:block}
+.spine span{font-size:26px;color:var(--berry);opacity:.55}
+.card-main{flex:1;min-width:0;padding:20px 20px 18px;display:flex;flex-direction:column;position:relative}
+.grid-card h3,.swipe-card h3{font-size:21px;line-height:1.25;margin:10px 0 6px;cursor:pointer}
+.swipe-card h3{font-size:23px}
+.badges{display:flex;gap:6px;flex-wrap:wrap}
+.badge-soft,.badge-ok{font:700 10px/1 'DM Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:6px 9px;border-radius:100px}
+.badge-soft{background:var(--tint);color:var(--berry)}.badge-ok{background:#e7f3ea;color:#24552f}
+.chipline{font-size:13px!important;background:var(--tint);border-radius:10px;padding:8px 10px;margin:4px 0 0!important;color:var(--ink)}
+.swipe-card .body{margin-top:6px}
+.stamp{top:16px}.stamp.yes{right:14px}.stamp.no{left:14px}
+dialog.cv .badges{margin-bottom:4px}
+@media(max-width:480px){.spine{flex-basis:54px}.card-main{padding:16px 14px}}
