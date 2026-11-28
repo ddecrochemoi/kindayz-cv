@@ -64,7 +64,7 @@ PAGES = [
         "<strong>4. Créez votre compte et réglez 4,99 €.</strong> Vous retrouvez ensuite le CV dans votre espace, où vous pouvez le modifier et en créer d’autres pour d’autres proches.",
       ]),
       ("Faut-il prévenir la personne ?", [
-        "Le portrait ne contient ni nom, ni photo, ni coordonnées : personne ne peut reconnaître votre ami à partir du texte. Vous pouvez donc lui faire la surprise.",
+        "Le texte du portrait ne contient ni nom, ni coordonnées : personne ne peut reconnaître votre ami à partir du texte. Si vous joignez des photos, elles restent floutées tant qu’il n’a pas donné son accord. Vous pouvez donc lui faire la surprise.",
         "Vous pouvez aussi lui envoyer le CV pour qu’il le valide. Dans ce cas, les personnes intéressées pourront lui écrire directement ; sinon, c’est vous qui recevez les messages et qui faites le lien.",
       ]),
       ("Des idées pour l’offrir", [
@@ -217,12 +217,17 @@ PRIVACY = [
   ("Quelles données collectons-nous ?", [
     "<strong>Votre compte.</strong> Votre adresse e-mail. Si vous vous connectez avec Google, nous recevons aussi votre nom et votre photo de profil Google ; nous ne recevons jamais votre mot de passe Google.",
     "<strong>Les CV que vous créez.</strong> Le texte du portrait (caractère, goûts, souvenir, petit défaut), l’intention, votre lien avec la personne et le gabarit choisi.",
+    "<strong>Les photos et documents joints à un CV.</strong> Vous pouvez joindre jusqu’à six photos, PDF ou présentations. Les photos sont réenregistrées par nos soins : les informations cachées de l’appareil (date, modèle, position GPS) sont supprimées. Les fichiers sont conservés dans un espace privé.",
+    "<strong>Les textes ajoutés par d’autres proches</strong> que vous invitez à compléter un CV, avec leur lien avec la personne présentée.",
+    "<strong>Les messages</strong> échangés dans la messagerie de Kindayz.",
     "<strong>L’adresse e-mail de la personne présentée</strong>, uniquement si vous choisissez de lui envoyer le CV pour validation. Elle sert à cet envoi et n’est jamais affichée.",
     "<strong>Le paiement.</strong> Il est traité par Stripe : nous ne voyons et ne conservons aucun numéro de carte. Nous conservons la référence du paiement, son montant et sa date.",
     "<strong>Des données techniques</strong> nécessaires au fonctionnement et à la sécurité (journaux de connexion des serveurs).",
   ]),
   ("Le portrait d’une autre personne", [
-    "Un CV Kindayz décrit souvent une personne qui n’est pas celle qui écrit. Pour la protéger, le portrait doit rester anonyme : pas de nom, de photo, de coordonnées ni de lieu précis. La personne qui rédige le confirme avant de payer.",
+    "Un CV Kindayz décrit souvent une personne qui n’est pas celle qui écrit. Pour la protéger, le texte du portrait doit rester anonyme : pas de nom, de coordonnées ni de lieu précis. La personne qui rédige le confirme avant de publier.",
+    "<strong>Photos et documents.</strong> Tant que la personne présentée n’a pas validé son portrait, les visiteurs ne voient les photos que floutées (une vignette de quelques pixels, dont rien de net ne peut être tiré) et les documents restent verrouillés. Ils ne deviennent visibles qu’après son accord, qu’elle peut retirer à tout moment avec son lien personnel ; si elle refuse le portrait, plus aucun fichier n’est accessible.",
+    "<strong>Relecture.</strong> Chaque CV publié, chaque texte ajouté et chaque fichier joint est signalé à l’éditeur du site, qui peut retirer un contenu contraire à ces règles.",
     "Si vous pensez qu’un portrait vous concerne et souhaitez le faire modifier ou retirer, écrivez à <a href=\"mailto:contact@kindayz.app\">contact@kindayz.app</a> : nous traiterons votre demande.",
   ]),
   ("Pourquoi utilisons-nous ces données ?", [
@@ -235,7 +240,7 @@ PRIVACY = [
     "Certains de ces prestataires sont établis aux États-Unis ; les transferts sont alors encadrés par les garanties prévues par le RGPD.",
   ]),
   ("Combien de temps les conservons-nous ?", [
-    "Votre compte et vos CV sont conservés tant que votre compte existe. Vous pouvez demander leur suppression à tout moment par e-mail. Les justificatifs de paiement sont conservés pendant la durée imposée par la loi.",
+    "Votre compte, vos CV, les fichiers joints et vos messages sont conservés tant que votre compte existe. Un fichier que vous retirez d’un CV est supprimé immédiatement. Vous pouvez demander leur suppression à tout moment par e-mail. Les justificatifs de paiement sont conservés pendant la durée imposée par la loi.",
   ]),
   ("Cookies", [
     "Kindayz n’utilise pas de cookies publicitaires ni de mesure d’audience. Le site enregistre dans votre navigateur ce qui est nécessaire pour vous garder connecté et pour conserver le brouillon de votre CV pendant la connexion.",
@@ -318,7 +323,7 @@ CGV = [
     "Pour l’exercer, écrivez à <a href=\"mailto:contact@kindayz.app\">contact@kindayz.app</a> en indiquant l’adresse e-mail de votre compte et le CV concerné. Le CV est alors supprimé et vous êtes remboursé du prix payé, par le même moyen de paiement, au plus tard 14 jours après votre demande.",
   ]),
   ("8. Vos engagements sur le contenu", [
-    "Vous êtes responsable du portrait que vous rédigez. Vous vous engagez à ce qu’il ne contienne <strong>aucun élément permettant d’identifier la personne présentée</strong> (nom, photo, coordonnées, employeur, lieu précis), ni propos injurieux, diffamatoires, discriminatoires ou contraires à la loi.",
+    "Vous êtes responsable du portrait que vous rédigez. Vous vous engagez à ce qu’il ne contienne <strong>aucun élément permettant d’identifier la personne présentée</strong> (nom, coordonnées, employeur, lieu précis), ni propos injurieux, diffamatoires, discriminatoires ou contraires à la loi. Vous ne joignez que des photos et documents que vous avez le droit de partager ; ils restent floutés ou verrouillés tant que la personne présentée n’a pas donné son accord. L’éditeur peut retirer sans préavis un CV ou un fichier contraire à ces règles.",
     "Becool Studio peut modifier, suspendre ou supprimer un CV qui ne respecte pas ces règles, ou à la demande de la personne qu’il concerne. Si la suppression résulte d’un manquement de votre part, elle ne donne pas lieu à remboursement.",
   ]),
   ("9. Garanties légales", [

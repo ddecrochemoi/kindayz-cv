@@ -31,7 +31,7 @@ def process(path):
         f"connect-src 'self' {API}",
         "object-src 'none'", "base-uri 'self'", "form-action 'self'",
     ])
-    promo = "" if path.name in ("validation.html", "merci.html", "paiement-annule.html") else PROMO
+    promo = "" if path.name in ("validation.html", "moderation.html", "merci.html", "paiement-annule.html") else PROMO
     promo += "" if path.name == "validation.html" else NAV  # la page de validation s'adresse à la personne présentée, sans navigation
     meta = f'<meta http-equiv="Content-Security-Policy" content="{csp}">' + ICONS + GUARD + promo
     s2, n = re.subn(r'(<meta charset="utf-8">)', lambda m: m.group(1) + meta, s, count=1)

@@ -425,3 +425,6 @@ verify_jwt = false
 
 [functions.kindayz-files]
 verify_jwt = false
+
+[functions.kindayz-moderation]
+verify_jwt = false

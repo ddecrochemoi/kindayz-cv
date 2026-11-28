@@ -321,6 +321,35 @@ def main():
     check("le stockage n'est pas lisible directement", call("GET", API + "/storage/v1/object/kindayz-pieces/" + e_cv + "/" + did + ".pdf", token=A, headers={"apikey": ANON}, origin=None)[0] in (400, 401, 403, 404))
     check("…ni la table des fichiers", call("GET", f"{API}/rest/v1/kindayz_pieces?select=*&limit=1", token=A, headers={"apikey": ANON}, origin=None)[0] in (401, 403))
 
+    print("== Modération par l'éditeur")
+    M = FN + "/kindayz-moderation"
+    def mod_token(cv):
+        for _ in range(20):
+            rows = db("GET", f"kindayz_cv?id=eq.{cv}&select=moderation_token")[1]
+            if rows and rows[0]["moderation_token"]: return rows[0]["moderation_token"]
+            time.sleep(1)
+        return None
+    mt = mod_token(e_cv)
+    check("la base prévient la fonction de modération (lien créé pour le CV)", bool(mt))
+    check("alerte refusée sans le secret de la base", call("POST", M, body={"hook": "faux", "cv_id": e_cv, "kind": "cv"}, origin=None)[0] == 403)
+    check("lien de modération inconnu → 404", call("GET", M + "?jeton=" + "0" * 64)[0] == 404)
+    code, j = call("GET", M + "?jeton=" + (mt or ""))
+    check("l'éditeur voit le texte, les voix et les fichiers", code == 200 and j["cv"]["caractere"] and len(j["pieces"]) == 6 and all(f["url"] for f in j["pieces"]) and j["hidden"] is False, (code, j if code != 200 else len(j["pieces"])))
+    check("la page de l'éditeur n'expose ni e-mail ni compte", code == 200 and "@" not in json.dumps(j["cv"]) and "owner" not in json.dumps(j))
+    check("action inconnue refusée", call("POST", M, body={"jeton": mt, "action": "delete_all"})[0] == 400)
+    code, j = call("POST", M, body={"jeton": mt, "action": "hide"})
+    check("l'éditeur masque le CV", code == 200 and j["hidden"] is True)
+    time.sleep(1)
+    check("le CV masqué disparaît de la liste publique", not [c for c in call("GET", FN + "/kindayz-public?intention=amour")[1]["cvs"] if c["id"] == e_cv])
+    check("…et ses fichiers ne sont plus servis", piece(did)[0] == 404)
+    check("l'auteur le voit toujours dans son espace", any(c["id"] == e_cv for c in call("GET", ACC, E)[1]["cvs"]))
+    code, j = call("POST", M, body={"jeton": mt, "action": "show"})
+    check("l'éditeur remet le CV en ligne", code == 200 and j["hidden"] is False and len(pub()["pieces"]) == 6)
+    code, j = call("POST", M, body={"jeton": mt, "action": "remove_piece", "piece_id": did})
+    check("l'éditeur supprime un fichier", code == 200 and len(j["pieces"]) == 5 and piece(did)[0] == 404)
+    check("fichier d'un autre CV non supprimable par ce lien", call("POST", M, body={"jeton": mt, "action": "remove_piece", "piece_id": "00000000-0000-4000-8000-000000000000"})[0] == 404)
+    check("un utilisateur connecté ne lit pas les réglages internes", call("GET", f"{API}/rest/v1/kindayz_settings?select=*", token=A, headers={"apikey": ANON}, origin=None)[0] in (401, 403))
+
     print("== Paiement : avis de Stripe (simulé, signé avec un secret local)")
     W = FN + "/kindayz-stripe-webhook"
     def pending(session):

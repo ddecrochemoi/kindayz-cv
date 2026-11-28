@@ -1,0 +1,63 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-lwN9/NXz1J7tDblVUIYdKJ5n2svhHkOTa4PfF0RCiAI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://dqzbblsexdvgnycidbtb.supabase.co; connect-src 'self' https://dqzbblsexdvgnycidbtb.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#311321"><script src="/guard.js"></script><script src="/nav.js" defer></script><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Kindayz — Modération</title>
+<style>@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=DM+Serif+Display:ital@0;1&family=Quicksand:wght@700&display=swap');
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:#faf5f0;color:#381c29;font:16px/1.6 'DM Sans',sans-serif}
+.top{background:#311321;padding:20px 24px}.logo{display:inline-flex;align-items:center;gap:.38em;color:#fff;text-decoration:none;font:700 26px 'Quicksand',sans-serif}.logo::before{content:'';width:1.5em;height:.96em;background:currentColor;-webkit-mask:url(/koala.svg) center/contain no-repeat;mask:url(/koala.svg) center/contain no-repeat}
+main{max-width:640px;margin:0 auto;padding:28px 20px 70px}h1{font:400 30px/1.2 'DM Serif Display',serif;color:#59263b;margin:0 0 10px}h2{font:400 22px/1.25 'DM Serif Display',serif;color:#59263b;margin:0 0 6px}
+p{margin:0 0 12px}.muted{color:#8b6b72;font-size:14px}.card{background:#fff;border:1px solid #ead9da;border-radius:20px;padding:22px;margin:16px 0}
+dl{margin:0}dt{font:700 12px/1.4 'DM Sans',sans-serif;color:#a0506a;margin-top:12px}dt:first-child{margin-top:0}dd{margin:3px 0 0;overflow-wrap:anywhere}
+.tag{display:inline-block;border-radius:50px;padding:4px 12px;font-size:13px;font-weight:700;background:#f6e6ea;color:#59263b;margin:0 6px 6px 0}.tag.good{background:#e3f1e3;color:#24552f}.tag.warn{background:#fff1da;color:#6e4d32}
+.btn{cursor:pointer;border:0;border-radius:50px;padding:13px 22px;background:#59263b;color:#fff;font:700 15px 'DM Sans',sans-serif;margin:6px 8px 0 0}.btn.ghost{background:#fff;color:#59263b;border:2px solid #ead9da}.btn:disabled{opacity:.5}
+.files{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}.file{width:130px;font-size:12px;text-align:center;overflow-wrap:anywhere}.file img,.file a.doc{display:grid;place-items:center;width:130px;height:130px;object-fit:cover;border-radius:12px;background:#f6e6ea;color:#59263b;font-weight:700;text-decoration:none}
+.file button{background:none;border:0;color:#8a3b3b;text-decoration:underline;cursor:pointer;font:inherit;padding:2px}.state{font-size:14px;margin:10px 0 0;color:#24552f}.state.err{color:#8a3b3b}</style></head>
+<body><div class="top"><a class="logo" href="/">kindayz</a></div>
+<main><h1 id="title">Chargement…</h1><p id="intro" class="muted"></p>
+<div class="card" id="box" hidden><div id="tags"></div><dl id="cv"></dl></div>
+<div class="card" id="files-box" hidden><h2>Photos et documents</h2><p class="muted">Vous les voyez nets. Les visiteurs ne les voient qu’après validation par la personne présentée.</p><div class="files" id="files"></div></div>
+<div class="card" id="act" hidden><h2>Décision</h2><p class="muted" id="act-note"></p><button class="btn" type="button" id="toggle"></button><p class="state" id="st" role="status"></p></div>
+<p class="muted" id="foot" hidden>Ce lien est réservé à l’éditeur du site : ne le transférez pas.</p></main>
+<script>
+(async function(){
+  const API='https://dqzbblsexdvgnycidbtb.supabase.co/functions/v1/kindayz-moderation';
+  const $=s=>document.querySelector(s);
+  const el=(t,p,k)=>{const e=Object.assign(document.createElement(t),p||{});(k||[]).forEach(c=>e.append(c));return e};
+  const token=new URLSearchParams(location.search).get('jeton')||'';
+  const VALID={not_requested:'Validation non demandée',pending:'En attente de validation par la personne',validated:'Validé par la personne',declined:'Refusé par la personne'};
+  let data=null;
+  function say(text,err){const e=$('#st');e.textContent=text||'';e.className='state'+(err?' err':'')}
+  function fail(){$('#title').textContent='Lien invalide';$('#intro').textContent='Ce lien de modération est introuvable.'}
+  async function post(body){
+    try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({jeton:token},body))});
+      if(!r.ok){say('L’action n’a pas pu être enregistrée. Réessayez.',true);return false}
+      data=await r.json();render();return true}
+    catch(e){say('Connexion impossible. Réessayez dans un instant.',true);return false}
+  }
+  function render(){
+    $('#title').textContent=data.cv.intention+' · présenté par '+data.cv.relation.toLowerCase();
+    $('#intro').textContent='Créé le '+new Date(data.created_at).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})+' · gabarit '+data.cv.gabarit;
+    const tags=$('#tags');tags.replaceChildren(
+      el('span',{className:'tag '+(data.hidden?'warn':'good'),textContent:data.hidden?'Masqué : invisible sur le site':(data.published?'En ligne':'Non publié')}),
+      el('span',{className:'tag',textContent:VALID[data.validation]||data.validation}));
+    if(data.test)tags.append(el('span',{className:'tag',textContent:'Mode test'}));
+    const cv=$('#cv');cv.replaceChildren();
+    [['Son caractère','caractere'],['Ce qu’elle ou il aime','passions'],['Un souvenir','souvenir'],['Son petit défaut','defaut']].forEach(([l,k])=>{if(data.cv[k])cv.append(el('dt',{textContent:l}),el('dd',{textContent:data.cv[k]}))});
+    data.voices.forEach(v=>cv.append(el('dt',{textContent:v.relation+' ajoute'+(v.status==='pending'?' (pas encore accepté par l’auteur)':'')}),el('dd',{textContent:v.body})));
+    const files=$('#files');files.replaceChildren();
+    data.pieces.forEach(f=>{
+      const del=el('button',{type:'button',textContent:'Supprimer ce fichier'});
+      del.addEventListener('click',async()=>{if(!confirm('Supprimer définitivement ce fichier ?'))return;del.disabled=true;if(await post({action:'remove_piece',piece_id:f.id}))say('Fichier supprimé.');else del.disabled=false});
+      const thumb=el('a',{href:f.url||'#',target:'_blank',rel:'noopener'});
+      if(f.kind==='image')thumb.append(el('img',{src:f.url||'',alt:'Photo jointe'}));else{thumb.className='doc';thumb.textContent=f.kind==='pdf'?'PDF':'PPT'}
+      files.append(el('div',{className:'file'},[thumb,el('div',{textContent:f.name}),del]));
+    });
+    $('#files-box').hidden=!data.pieces.length;
+    $('#toggle').textContent=data.hidden?'Remettre ce CV en ligne':'Masquer ce CV';
+    $('#toggle').className='btn'+(data.hidden?' ghost':'');
+    $('#act-note').textContent=data.hidden?'Ce CV n’apparaît plus sur le site, et ses fichiers ne sont plus accessibles. Son auteur le voit toujours dans son espace.':'Masquer retire le CV du site tout de suite, avec ses fichiers. Rien n’est supprimé : vous pourrez le remettre en ligne.';
+    ['#box','#act','#foot'].forEach(s=>$(s).hidden=false);
+  }
+  if(!/^[a-f0-9]{64}$/.test(token)){fail();return}
+  try{const r=await fetch(API+'?jeton='+token,{cache:'no-store'});if(!r.ok){fail();return}data=await r.json()}catch(e){$('#title').textContent='Connexion impossible';$('#intro').textContent='Rechargez la page dans un instant.';return}
+  render();
+  $('#toggle').addEventListener('click',async()=>{const b=$('#toggle');b.disabled=true;say('Enregistrement…');const hide=!data.hidden;if(await post({action:hide?'hide':'show'}))say(hide?'CV masqué.':'CV remis en ligne.');b.disabled=false});
+})();
+</script></body></html>
