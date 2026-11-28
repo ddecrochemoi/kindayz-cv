@@ -1,8 +1,37 @@
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: MistralAI-User
+Allow: /
+
 User-agent: *
 Allow: /
 Disallow: /compte.html
 Disallow: /merci.html
 Disallow: /paiement-annule.html
 Disallow: /validation.html
+Disallow: /moderation.html
+Disallow: /contribuer.html
 
 Sitemap: https://kindayz.app/sitemap.xml

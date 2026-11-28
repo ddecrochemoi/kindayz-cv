@@ -205,7 +205,7 @@
   (async function start() {
     let real = [];
     try { const r = await fetch(API + '?intention=' + KIND + (TEST ? '&test=1' : '')); if (r.ok) real = (await r.json()).cvs.map(fromServer); } catch (e) {}
-    const demos = (KIND === 'amour' && typeof DEMO_PROFILES !== 'undefined') ? DEMO_PROFILES.map(fromDemo) : [];
+    const demos = []; // plus aucun portrait d'exemple : seuls les vrais CV sont affichés
     all = real.concat(demos);
     // Le filtre « Ville » ne propose que les villes des CV publiés.
     if (city) { const towns = [...new Set(real.map((p) => p.city).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr')); towns.forEach((t) => city.append(el('option', { value: t, textContent: t }))); city.closest('label').hidden = !towns.length; }

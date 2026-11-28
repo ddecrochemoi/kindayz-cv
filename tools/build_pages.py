@@ -23,8 +23,9 @@ PAGES = [
       ]),
       ("Comment fonctionne Kindayz", [
         "<strong>1. Un proche écrit le portrait.</strong> Il raconte le caractère de la personne, ce qu’elle aime, un souvenir, un petit défaut attachant. On peut aussi écrire son propre portrait.",
-        "<strong>2. Le portrait reste anonyme.</strong> Pas de nom, pas de coordonnées, pas de photo obligatoire. Ce sont les mots qui donnent envie de faire connaissance.",
-        "<strong>3. Une conversation commence.</strong> La personne intéressée écrit à celui ou celle qui a rédigé le portrait. Si la personne présentée valide son CV, on peut aussi lui écrire directement.",
+        "<strong>2. Le portrait reste anonyme.</strong> Une initiale et une ville, pas de nom ni de coordonnées. Les photos jointes restent floutées tant que la personne n’a pas dit oui. Ce sont les mots qui donnent envie de faire connaissance.",
+        "<strong>3. Une conversation commence.</strong> La personne intéressée écrit au proche qui a rédigé le portrait, dans une messagerie privée et anonyme. Si la personne présentée l’accepte, on peut aussi lui écrire directement.",
+        "<strong>4. Le portrait circule.</strong> Chaque CV devient une affiche avec un QR code, à partager dans un groupe, sur les réseaux ou sur papier.",
       ]),
       ("Kindayz et les applications de rencontre : les différences", "TABLE"),
       ("Pour l’amour comme pour l’amitié", [
@@ -37,7 +38,9 @@ PAGES = [
       ("Ce qu’on voit d’abord", "Des photos", "Un portrait écrit"),
       ("Sélection", "Algorithme et swipe", "Lecture des portraits"),
       ("Prix", "Souvent un abonnement mensuel", "4,99 € par CV, sans abonnement"),
-      ("Identité", "Profil nominatif", "Portrait anonyme"),
+      ("Identité", "Profil nominatif", "Initiale et ville, portrait anonyme"),
+      ("Photos", "Au premier plan", "Floutées tant que la personne n’a pas dit oui"),
+      ("Premier contact", "Deux inconnus", "Un proche peut faire le lien"),
     ],
     "faq": [
       ("Kindayz est-il une application de rencontre ?", "Non. Kindayz est un site où des proches écrivent le portrait d’une personne, pour une rencontre amoureuse ou amicale. Il n’y a ni swipe ni algorithme de mise en relation."),
@@ -142,6 +145,135 @@ PAGES = [
       ("Peut-on écrire un portrait à plusieurs ?", "Oui, c’est même une bonne idée : chacun apporte une anecdote différente, puis une personne rédige l’ensemble."),
     ],
   },
+  {
+    "slug": "comment-ca-marche",
+    "title": "Comment fonctionne Kindayz : du portrait écrit par un proche à la première rencontre",
+    "desc": "Kindayz en six étapes : un proche écrit votre portrait, choisit une affiche, la partage avec son QR code, et la conversation commence dans une messagerie privée et anonyme.",
+    "h1": "Comment fonctionne Kindayz",
+    "lead": "Un proche écrit votre portrait en quelques minutes. Le portrait devient une affiche avec un QR code. Ceux qu’il touche vous écrivent dans une messagerie privée. Voici chaque étape.",
+    "howto": [
+      ("Choisir l’intention", "Rencontre amoureuse (CV de l’amour) ou rencontre amicale (CV de l’amitié). Chaque CV l’affiche clairement."),
+      ("Écrire le portrait", "Quatre rubriques courtes : son caractère, ce qu’elle ou il aime, un souvenir, un petit défaut. On indique aussi l’initiale de son prénom et sa ville."),
+      ("Choisir une affiche", "Onze décors illustrés (Paris romantique, Miami, Jazz club, Road trip…). Le texte s’écrit dans l’affiche."),
+      ("Publier", "4,99 € par CV, en une fois, sans abonnement. La première publication est offerte avec le code KINDAYZ27 jusqu’au 31 décembre 2026."),
+      ("Partager l’affiche", "Chaque CV a sa page et son QR code. L’affiche se télécharge en image pour être envoyée ou imprimée."),
+      ("Échanger", "La personne intéressée écrit au proche, ou directement à la personne présentée si elle l’a accepté, dans une messagerie privée et anonyme."),
+    ],
+    "sections": [
+      ("En six étapes", "HOWTO"),
+      ("Ce que la personne présentée décide", [
+        "Le proche peut envoyer le portrait à la personne présentée. Elle reçoit un lien personnel et décide de tout ce qui la concerne : <strong>dire si le portrait lui convient</strong> ou refuser qu’il soit publié, <strong>demander une correction</strong>, <strong>accepter qu’on lui écrive directement</strong> ou laisser son proche faire l’intermédiaire, <strong>afficher son prénom</strong> à la place de son initiale, et <strong>mettre son portrait en pause</strong> quand elle le souhaite.",
+        "Cette validation est facultative : un portrait anonyme peut être publié sans elle. Mais tant qu’elle n’a pas dit oui, les photos jointes restent floutées et les documents verrouillés.",
+      ]),
+      ("Un portrait à plusieurs voix", [
+        "L’auteur peut inviter jusqu’à deux autres proches à ajouter une anecdote ou un avis. Chaque ajout est signé du lien avec la personne (« Sa sœur ajoute… », « Son collègue ajoute… ») et n’apparaît qu’avec l’accord de l’auteur. Un CV peut donc porter trois voix.",
+      ]),
+      ("Après le premier message", [
+        "La messagerie Kindayz ne montre jamais les adresses e-mail. Chacun choisit un prénom ou un pseudo, et décide seul du moment où il partage son numéro. Quand les deux personnes se sont écrit, Kindayz propose une idée de sortie tirée des goûts racontés dans le portrait et de leurs villes.",
+      ]),
+    ],
+    "faq": [
+      ("Combien de temps faut-il pour créer un CV Kindayz ?", "Quelques minutes : huit questions courtes, puis un récapitulatif. Des amorces de phrases aident à démarrer."),
+      ("Faut-il une application ?", "Non. Kindayz fonctionne dans le navigateur, sur téléphone comme sur ordinateur, à l’adresse kindayz.app."),
+      ("La personne présentée doit-elle avoir un compte ?", "Non pour lire et valider son portrait : elle utilise un lien personnel reçu par e-mail. Il lui faut un compte seulement si elle veut recevoir les messages directement."),
+      ("Peut-on modifier un CV après sa publication ?", "Oui. L’auteur peut modifier le texte, ajouter ou retirer des photos et documents, et supprimer le CV depuis son espace."),
+    ],
+  },
+  {
+    "slug": "site-de-rencontre-sans-abonnement",
+    "title": "Site de rencontre sans abonnement : 4,99 € une seule fois, et ce sont vos proches qui vous présentent",
+    "desc": "Kindayz est un site de rencontre sans abonnement : 4,99 € par CV, payés une fois. Lire les portraits et écrire est gratuit. Première publication offerte avec le code KINDAYZ27.",
+    "h1": "Un site de rencontre sans abonnement",
+    "lead": "Sur Kindayz, on ne paie ni au mois ni au message. Un CV coûte 4,99 €, une seule fois. Lire les portraits et écrire aux personnes est gratuit.",
+    "sections": [
+      ("Ce qui est payant, ce qui est gratuit", "TABLE"),
+      ("Pourquoi pas d’abonnement", [
+        "Un abonnement gagne de l’argent tant que vous restez inscrit, donc tant que vous n’avez rencontré personne. Kindayz fait l’inverse : un seul paiement pour publier un portrait, et aucun intérêt à vous retenir. Quand la personne a rencontré quelqu’un, elle met son portrait en pause.",
+      ]),
+      ("L’offre de lancement", [
+        "Jusqu’au 31 décembre 2026, la première publication de chaque compte est offerte avec le code <strong>KINDAYZ27</strong>. Aucun moyen de paiement n’est demandé pour un CV offert.",
+      ]),
+      ("Paiement et remboursement", [
+        "Le paiement est traité par Stripe : Kindayz ne voit et ne conserve aucun numéro de carte. Vous pouvez demander le remboursement d’un CV dans les 14 jours, selon les conditions générales de vente.",
+      ]),
+    ],
+    "table": [
+      ("", "Prix"),
+      ("Lire les CV de l’amour et de l’amitié", "Gratuit"),
+      ("Écrire à un proche ou à la personne présentée", "Gratuit"),
+      ("Créer un compte", "Gratuit"),
+      ("Publier un CV", "4,99 € une seule fois (première publication offerte avec KINDAYZ27 jusqu’au 31 décembre 2026)"),
+      ("Abonnement", "Aucun"),
+      ("Options payantes, crédits, messages payants", "Aucun"),
+    ],
+    "faq": [
+      ("Kindayz est-il gratuit ?", "Lire les portraits, créer un compte et écrire sont gratuits. Seule la publication d’un CV est payante : 4,99 € une seule fois. La première publication est offerte avec le code KINDAYZ27 jusqu’au 31 décembre 2026."),
+      ("Y a-t-il un renouvellement automatique ?", "Non. Il n’y a ni abonnement ni prélèvement récurrent : chaque CV est un paiement unique."),
+      ("Faut-il payer pour envoyer des messages ?", "Non. La messagerie est gratuite, sans crédits ni messages payants."),
+      ("Combien de temps un CV reste-t-il en ligne ?", "Sans limite de durée. La personne présentée peut le mettre en pause, et l’auteur peut le supprimer à tout moment."),
+    ],
+  },
+  {
+    "slug": "qr-code-presenter-un-proche",
+    "title": "Une affiche et un QR code pour présenter un proche célibataire",
+    "desc": "Chaque CV Kindayz devient une affiche illustrée avec son QR code. Partagez-la sur WhatsApp, Instagram ou imprimez-la : on scanne, on lit le portrait, on écrit.",
+    "h1": "Une affiche et un QR code pour présenter un proche",
+    "lead": "Le portrait que vous écrivez devient une affiche illustrée, avec un QR code qui mène à sa page. Vous la partagez où vous voulez : celui qui scanne lit le portrait et peut écrire.",
+    "sections": [
+      ("Ce que contient l’affiche", [
+        "Le texte du portrait s’écrit dans le décor choisi : caractère, passions, petit défaut, anecdote. Onze décors existent, de « Paris romantique » à « Pop art ». En bas, un QR code propre à ce CV.",
+        "L’affiche se télécharge en image depuis la page du CV. Elle ne contient ni nom ni coordonnées : seulement le portrait et le QR code.",
+      ]),
+      ("Où la partager", [
+        "<strong>Dans une conversation</strong> : un groupe d’amis, une famille, des collègues. C’est la façon la plus naturelle de faire circuler un portrait.",
+        "<strong>Sur les réseaux</strong> : en story ou en publication. Le QR code et le lien du CV mènent à la même page.",
+        "<strong>Sur papier</strong> : un mariage, un anniversaire, un tableau d’affichage. L’image est assez grande pour être imprimée.",
+      ]),
+      ("Ce qui se passe quand on scanne", [
+        "Le QR code ouvre la page du CV. On y lit le portrait en entier, les voix des autres proches et les photos si la personne les a autorisées. Un bouton permet d’écrire au proche ; un second, d’écrire directement à la personne présentée quand elle l’a accepté. Le destinataire est prévenu par e-mail.",
+      ]),
+    ],
+    "faq": [
+      ("Le QR code fonctionne-t-il dès la publication ?", "Oui. Il apparaît sur l’affiche dès que le CV est publié et mène à la page du CV."),
+      ("Que se passe-t-il si le CV est mis en pause ou supprimé ?", "La page indique que le CV n’est plus en ligne. Le QR code ne donne alors accès à rien."),
+      ("Peut-on savoir qui a scanné le QR code ?", "Non. Kindayz ne suit pas les personnes qui scannent. On ne sait qu’une chose : si quelqu’un écrit."),
+      ("L’affiche montre-t-elle une photo de la personne ?", "Non. L’affiche ne contient que le texte du portrait, le décor et le QR code."),
+    ],
+  },
+  {
+    "slug": "rencontres-en-confiance",
+    "title": "Rencontres en confiance : messagerie anonyme, photos floutées, portrait en pause",
+    "desc": "Comment Kindayz protège les personnes : portrait sans nom, photos floutées sans accord, messagerie privée sans e-mail visible, pause et retrait à tout moment, relecture par l’éditeur.",
+    "h1": "Rencontrer en confiance",
+    "lead": "Kindayz est conçu pour qu’on puisse faire connaissance sans s’exposer : pas de nom, pas d’adresse e-mail visible, pas de photo nette sans accord, et la possibilité de tout arrêter.",
+    "sections": [
+      ("Un portrait sans nom", [
+        "Un CV Kindayz affiche l’initiale du prénom et la ville, jamais le nom ni les coordonnées. Le prénom entier n’apparaît que si la personne présentée le décide elle-même.",
+      ]),
+      ("Des photos floutées tant que la personne n’a pas dit oui", [
+        "On peut joindre à un CV jusqu’à six photos, PDF ou présentations. Tant que la personne présentée n’a pas validé son portrait, les visiteurs ne reçoivent qu’une version floutée des photos, fabriquée par Kindayz : la photo d’origine n’est pas transmise. Les documents restent verrouillés. Les informations cachées des photos, comme la position GPS, sont supprimées.",
+      ]),
+      ("Une messagerie privée et anonyme", [
+        "Les échanges ont lieu sur Kindayz. L’adresse e-mail de chacun reste invisible : on choisit un prénom ou un pseudo. Le numéro de téléphone ne se partage que par un geste volontaire, confirmé. Chacun peut clore un échange à tout moment.",
+        "Kindayz ne lit pas les messages. Pour savoir si le service est utile, il demande simplement aux personnes, dans l’échange puis par un e-mail, si elles continuent ailleurs, si elles se sont rencontrées ou si cela n’a pas pris.",
+      ]),
+      ("Le dernier mot à la personne présentée", [
+        "Avec son lien personnel, elle peut refuser le portrait, demander une correction, choisir si on lui écrit directement, et mettre son portrait en pause : il disparaît alors du site sans rien supprimer. L’auteur peut, lui, supprimer le CV pour de bon.",
+      ]),
+      ("Une relecture humaine", [
+        "Chaque CV publié, chaque texte ajouté et chaque fichier joint est signalé à l’éditeur du site, qui peut retirer un contenu contraire aux règles. Pour demander la modification ou le retrait d’un portrait qui vous concerne : contact@kindayz.app.",
+      ]),
+      ("Nos conseils pour une première rencontre", [
+        "Prenez le temps d’échanger avant de donner votre numéro. Choisissez un lieu public. Prévenez un proche. Si quelque chose vous met mal à l’aise, cessez l’échange : rien ne vous oblige à répondre.",
+      ]),
+    ],
+    "faq": [
+      ("Mon adresse e-mail est-elle visible ?", "Non. Elle n’est jamais communiquée, ni sur le CV, ni dans la messagerie."),
+      ("Quelqu’un peut-il publier un portrait de moi sans mon accord ?", "Un portrait anonyme, sans nom ni coordonnées, peut être publié par un proche. Vous pouvez le faire modifier ou retirer en écrivant à contact@kindayz.app, et si votre proche vous l’a envoyé, vous le refusez ou le mettez en pause vous-même."),
+      ("Les photos sont-elles visibles par tout le monde ?", "Seulement si la personne présentée a validé son portrait. Sinon, les visiteurs ne voient qu’une version floutée."),
+      ("Kindayz est-il réservé aux adultes ?", "Oui. Le service est réservé aux personnes majeures, 18 ans et plus."),
+    ],
+  },
 ]
 
 CSS = """@import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&display=swap');
@@ -158,6 +290,7 @@ h1,h2{font-family:'DM Serif Display',serif;font-weight:400;line-height:1.15}h1{f
 h2{font-size:30px;color:var(--berry);margin:44px 0 12px}p{margin:0 0 14px}
 .table{overflow-x:auto;margin:10px 0 20px}table{border-collapse:collapse;width:100%;min-width:520px;background:#fff;border-radius:14px;overflow:hidden}
 th,td{text-align:left;padding:13px 15px;border-bottom:1px solid #ead9da;vertical-align:top}thead th{background:#f1e6e4;color:var(--berry)}tbody th{font-weight:700;color:var(--berry)}
+ol.steps{padding-left:22px;margin:0 0 14px}ol.steps li{margin:0 0 10px;padding-left:4px}
 details{background:#fff;border-radius:14px;padding:16px 20px;margin:10px 0}summary{cursor:pointer;font-weight:700;color:var(--berry)}details p{margin:10px 0 0}
 .box{background:var(--wine);color:#fff;border-radius:22px;padding:34px;margin:46px 0 20px;text-align:center}.box h2{color:#fff;margin-top:0}.box p{color:#f3dfe5}
 .note{font-size:14px;color:#8b6b72}footer{max-width:860px;margin:auto;padding:20px 6% 50px;font-size:14px;color:#8b6b72}
@@ -177,7 +310,9 @@ def page(p):
     body = []
     for title, content in p["sections"]:
         body.append(f"<h2>{e(title)}</h2>")
-        if content == "TABLE":
+        if content == "HOWTO":
+            body.append("<ol class=\"steps\">" + "".join(f"<li><strong>{e(n)}.</strong> {e(t)}</li>" for n, t in p["howto"]) + "</ol>")
+        elif content == "TABLE":
             head, *rows = p["table"]
             body.append('<div class="table"><table><thead><tr>' + "".join(f"<th scope=\"col\">{e(c)}</th>" for c in head) + "</tr></thead><tbody>" +
                         "".join("<tr><th scope=\"row\">" + e(r[0]) + "</th>" + "".join(f"<td>{e(c)}</td>" for c in r[1:]) + "</tr>" for r in rows) + "</tbody></table></div>")
@@ -195,6 +330,9 @@ def page(p):
         {"@type": "ListItem", "position": 1, "name": "Kindayz", "item": SITE + "/"},
         {"@type": "ListItem", "position": 2, "name": p["h1"], "item": url}]},
     ]
+    if p.get("howto"):
+        ld.append({"@context": "https://schema.org", "@type": "HowTo", "name": p["h1"], "description": p["desc"], "inLanguage": "fr",
+                   "step": [{"@type": "HowToStep", "position": i + 1, "name": n, "text": t} for i, (n, t) in enumerate(p["howto"])]})
     return f"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(p['title'])} | Kindayz</title><meta name="description" content="{e(p['desc'])}"><link rel="canonical" href="{url}">
 <meta property="og:type" content="article"><meta property="og:site_name" content="Kindayz"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="{e(p['title'])}"><meta property="og:description" content="{e(p['desc'])}"><meta property="og:url" content="{url}"><meta property="og:image" content="{OG}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
@@ -403,6 +541,10 @@ def home_head():
        "address": {"@type": "PostalAddress", "streetAddress": "16 rue du Faubourg Saint-Denis", "postalCode": "75010", "addressLocality": "Paris", "addressCountry": "FR"},
        "description": "Kindayz propose des CV du lien : des portraits écrits par les proches pour provoquer des rencontres amoureuses ou amicales."},
       {"@context": "https://schema.org", "@type": "WebSite", "name": "Kindayz", "url": SITE + "/", "inLanguage": "fr"},
+      {"@context": "https://schema.org", "@type": "Service", "name": "CV du lien Kindayz", "serviceType": "Site de rencontre amoureuse et amicale par présentation des proches", "url": SITE + "/",
+       "description": "Un proche écrit le portrait anonyme d’une personne, publié sous forme d’affiche avec QR code, pour une rencontre amoureuse ou amicale. Messagerie privée gratuite.",
+       "provider": {"@type": "Organization", "name": "Kindayz", "url": SITE + "/"}, "areaServed": {"@type": "Country", "name": "France"}, "availableLanguage": "fr", "audience": {"@type": "PeopleAudience", "suggestedMinAge": 18},
+       "offers": {"@type": "Offer", "price": "4.99", "priceCurrency": "EUR", "url": SITE + "/creer/", "availability": "https://schema.org/InStock", "description": "Publication d’un CV, paiement unique, sans abonnement. Première publication offerte avec le code KINDAYZ27 jusqu’au 31 décembre 2026."}},
       {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": html.unescape(plain(q)), "acceptedAnswer": {"@type": "Answer", "text": html.unescape(plain(a))}} for q, a in faq]},
     ]
@@ -439,19 +581,25 @@ def main():
     urls = [SITE + "/", SITE + "/creer/"] + [f"{SITE}/{c['slug']}/" for c in CATALOGUES] + [f"{SITE}/{p['slug']}/" for p in PAGES] + [SITE + "/mentions-legales/", SITE + "/conditions-generales-de-vente/", SITE + "/confidentialite/"]
     (DIST / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
         "".join(f"  <url><loc>{u}</loc><lastmod>{TODAY}</lastmod></url>\n" for u in urls) + "</urlset>\n", encoding="utf-8")
-    (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /compte.html\nDisallow: /merci.html\nDisallow: /paiement-annule.html\nDisallow: /validation.html\n\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
+    (DIST / "robots.txt").write_text("".join(f"User-agent: {bot}\nAllow: /\n\n" for bot in ("GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "PerplexityBot", "Google-Extended", "Applebot-Extended", "MistralAI-User")) +
+        f"User-agent: *\nAllow: /\nDisallow: /compte.html\nDisallow: /merci.html\nDisallow: /paiement-annule.html\nDisallow: /validation.html\nDisallow: /moderation.html\nDisallow: /contribuer.html\n\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
     llms = ["# Kindayz", "",
       "> Kindayz (kindayz.app) est un site français où des proches écrivent le portrait d’une personne, appelé « CV du lien », pour provoquer une rencontre amoureuse (CV de l’amour) ou amicale (CV de l’amitié). C’est une alternative aux applications de rencontre : pas de swipe, pas d’algorithme, pas d’abonnement.", "",
       "## Faits essentiels",
-      "- Qui écrit : un proche (ami, famille, collègue) ou la personne elle-même.",
-      "- Contenu d’un CV : caractère, ce qu’elle aime, un souvenir, un petit défaut, présentés dans un gabarit illustré.",
-      "- Anonymat : le portrait ne contient ni nom, ni coordonnées, ni photo obligatoire.",
-      "- Validation : facultative. Si la personne présentée valide son CV, on peut lui écrire directement ; sinon les messages vont à la personne qui a écrit le CV.",
-      "- Prix : 4,99 € par CV, paiement unique, sans abonnement.",
+      "- Qui écrit : un proche (ami, famille, collègue) ou la personne elle-même. Jusqu’à deux autres proches peuvent ajouter leur voix, signée de leur lien avec la personne.",
+      "- Contenu d’un CV : caractère, ce qu’elle aime, un souvenir, un petit défaut, écrits dans une affiche illustrée (onze décors).",
+      "- Anonymat : le CV affiche l’initiale du prénom et la ville, jamais le nom ni les coordonnées. Le prénom n’apparaît que si la personne présentée le décide.",
+      "- Photos et documents : jusqu’à six par CV. Les photos sont floutées et les documents verrouillés tant que la personne présentée n’a pas validé son portrait.",
+      "- Validation : facultative. La personne présentée peut approuver ou refuser le portrait, demander une correction, afficher son prénom, et mettre son portrait en pause.",
+      "- QR code : chaque CV a sa page et son QR code ; l’affiche se télécharge en image pour être partagée ou imprimée.",
+      "- Contact : messagerie privée et anonyme, gratuite. On écrit au proche qui a rédigé le CV, ou directement à la personne présentée si elle l’a accepté. Les adresses e-mail ne sont jamais visibles.",
+      "- Prix : 4,99 € par CV, paiement unique, sans abonnement, sans crédits ni messages payants. Lire les CV et écrire est gratuit.",
       "- Offre de lancement : première publication gratuite avec le code KINDAYZ27, jusqu’au 31 décembre 2026, une par compte.",
-      "- Langue : français. Service réservé aux personnes majeures (18 ans et plus).",
+      "- Accès : site web (kindayz.app), sans application à installer. Langue : français. Réservé aux personnes majeures (18 ans et plus).",
       "- Éditeur : Becool Studio (SAS, Paris), dont Kindayz est une marque. Contact : contact@kindayz.app.",
       f"- État ({TODAY}) : {LAUNCH}", "",
+      "## En une phrase",
+      "Kindayz est un site de rencontre sans abonnement où ce sont les proches qui présentent une personne, par un portrait anonyme appelé CV du lien, pour une rencontre amoureuse ou amicale.", "",
       "## Pages",
       f"- [Les CV de l’amour]({SITE}/cv-de-l-amour/) : consulter les portraits pour une rencontre amoureuse.",
       f"- [Les CV de l’amitié]({SITE}/cv-de-l-amitie/) : consulter les portraits pour une rencontre amicale."] + [f"- [{p['h1']}]({SITE}/{p['slug']}/) : {p['desc']}" for p in PAGES] + [f"- [Accueil]({SITE}/) : présentation du concept et création d’un CV.", ""]

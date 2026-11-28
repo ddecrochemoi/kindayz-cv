@@ -3,15 +3,21 @@
 > Kindayz (kindayz.app) est un site français où des proches écrivent le portrait d’une personne, appelé « CV du lien », pour provoquer une rencontre amoureuse (CV de l’amour) ou amicale (CV de l’amitié). C’est une alternative aux applications de rencontre : pas de swipe, pas d’algorithme, pas d’abonnement.
 
 ## Faits essentiels
-- Qui écrit : un proche (ami, famille, collègue) ou la personne elle-même.
-- Contenu d’un CV : caractère, ce qu’elle aime, un souvenir, un petit défaut, présentés dans un gabarit illustré.
-- Anonymat : le portrait ne contient ni nom, ni coordonnées, ni photo obligatoire.
-- Validation : facultative. Si la personne présentée valide son CV, on peut lui écrire directement ; sinon les messages vont à la personne qui a écrit le CV.
-- Prix : 4,99 € par CV, paiement unique, sans abonnement.
+- Qui écrit : un proche (ami, famille, collègue) ou la personne elle-même. Jusqu’à deux autres proches peuvent ajouter leur voix, signée de leur lien avec la personne.
+- Contenu d’un CV : caractère, ce qu’elle aime, un souvenir, un petit défaut, écrits dans une affiche illustrée (onze décors).
+- Anonymat : le CV affiche l’initiale du prénom et la ville, jamais le nom ni les coordonnées. Le prénom n’apparaît que si la personne présentée le décide.
+- Photos et documents : jusqu’à six par CV. Les photos sont floutées et les documents verrouillés tant que la personne présentée n’a pas validé son portrait.
+- Validation : facultative. La personne présentée peut approuver ou refuser le portrait, demander une correction, afficher son prénom, et mettre son portrait en pause.
+- QR code : chaque CV a sa page et son QR code ; l’affiche se télécharge en image pour être partagée ou imprimée.
+- Contact : messagerie privée et anonyme, gratuite. On écrit au proche qui a rédigé le CV, ou directement à la personne présentée si elle l’a accepté. Les adresses e-mail ne sont jamais visibles.
+- Prix : 4,99 € par CV, paiement unique, sans abonnement, sans crédits ni messages payants. Lire les CV et écrire est gratuit.
 - Offre de lancement : première publication gratuite avec le code KINDAYZ27, jusqu’au 31 décembre 2026, une par compte.
-- Langue : français. Service réservé aux personnes majeures (18 ans et plus).
+- Accès : site web (kindayz.app), sans application à installer. Langue : français. Réservé aux personnes majeures (18 ans et plus).
 - Éditeur : Becool Studio (SAS, Paris), dont Kindayz est une marque. Contact : contact@kindayz.app.
 - État (2026-11-28) : Kindayz vient d’ouvrir : les premiers CV sont en cours de publication.
+
+## En une phrase
+Kindayz est un site de rencontre sans abonnement où ce sont les proches qui présentent une personne, par un portrait anonyme appelé CV du lien, pour une rencontre amoureuse ou amicale.
 
 ## Pages
 - [Les CV de l’amour](https://kindayz.app/cv-de-l-amour/) : consulter les portraits pour une rencontre amoureuse.
@@ -20,4 +26,8 @@
 - [Présenter un ami célibataire, simplement](https://kindayz.app/presenter-un-ami-celibataire/) : Vous connaissez quelqu’un de bien qui mérite d’être rencontré ? Écrivez son CV Kindayz en quelques minutes : un portrait anonyme, sincère, pour l’amour ou l’amitié.
 - [Se faire de nouveaux amis à l’âge adulte](https://kindayz.app/rencontre-amicale/) : Nouvelle ville, nouvelle vie, envie de nouvelles têtes ? Les CV de l’amitié Kindayz permettent de se faire présenter pour une rencontre amicale, sans ambiguïté.
 - [Comment écrire le portrait d’un proche](https://kindayz.app/ecrire-le-portrait-d-un-proche/) : Un guide simple pour écrire un beau portrait d’un ami ou d’un membre de la famille : quoi raconter, quoi éviter, et des exemples de phrases pour démarrer.
+- [Comment fonctionne Kindayz](https://kindayz.app/comment-ca-marche/) : Kindayz en six étapes : un proche écrit votre portrait, choisit une affiche, la partage avec son QR code, et la conversation commence dans une messagerie privée et anonyme.
+- [Un site de rencontre sans abonnement](https://kindayz.app/site-de-rencontre-sans-abonnement/) : Kindayz est un site de rencontre sans abonnement : 4,99 € par CV, payés une fois. Lire les portraits et écrire est gratuit. Première publication offerte avec le code KINDAYZ27.
+- [Une affiche et un QR code pour présenter un proche](https://kindayz.app/qr-code-presenter-un-proche/) : Chaque CV Kindayz devient une affiche illustrée avec son QR code. Partagez-la sur WhatsApp, Instagram ou imprimez-la : on scanne, on lit le portrait, on écrit.
+- [Rencontrer en confiance](https://kindayz.app/rencontres-en-confiance/) : Comment Kindayz protège les personnes : portrait sans nom, photos floutées sans accord, messagerie privée sans e-mail visible, pause et retrait à tout moment, relecture par l’éditeur.
 - [Accueil](https://kindayz.app/) : présentation du concept et création d’un CV.
