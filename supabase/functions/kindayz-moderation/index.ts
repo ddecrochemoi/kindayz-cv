@@ -54,6 +54,8 @@ async function alert(db: Db, cv: any, kind: string) {
       body: JSON.stringify({
         sender: { name: "Kindayz", email: ADMIN },
         to: [{ email: ADMIN }],
+        // Pas de réécriture des liens par Brevo : le lien secret doit pointer directement vers kindayz.app.
+        headers: { "X-Mailin-Track": "false", "X-Mailin-Track-Clicks": "false", "X-Mailin-Track-Opens": "false" },
         subject: `[Kindayz] ${title}${test}`,
         textContent: `${title}${test}\n\n${rows.map(([l, v]) => `${l} : ${v}`).join("\n\n")}\n\nLire, masquer ou retirer un fichier :\n${link}\n\nCe lien est réservé à l’éditeur du site : ne le transférez pas.`,
         htmlContent: `<div style="font-family:Georgia,serif;color:#381c29;max-width:560px;margin:auto;padding:24px;line-height:1.6"><h1 style="font-size:21px;color:#59263b">${esc(title)}${test}</h1>${rows.map(([l, v]) => `<p><strong>${esc(l)}</strong><br>${esc(v)}</p>`).join("")}<p><a href="${link}" style="display:inline-block;border-radius:50px;padding:13px 22px;background:#59263b;color:#fff;font-weight:700;text-decoration:none">Lire, masquer ou retirer un fichier</a></p><p style="font-size:13px;color:#6e4d32">Ce lien est réservé à l’éditeur du site : ne le transférez pas.</p></div>`,
