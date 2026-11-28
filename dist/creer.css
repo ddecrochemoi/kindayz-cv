@@ -24,9 +24,9 @@
 .counter{text-align:right;font-size:12px;color:#8b6b72;margin:6px 2px 0}
 .field{display:block;font-weight:700;color:var(--berry);margin-bottom:10px}.field em{font-weight:400;color:#8b6b72;font-style:normal}.field input{margin-top:6px}
 .check{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1.5px solid #ead9da;border-radius:16px;padding:16px;margin-top:18px;cursor:pointer;font-size:15px;line-height:1.5}.check input{margin-top:3px;width:18px;height:18px;flex:none;accent-color:var(--berry)}
-.gabarits{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.gabarits{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}@media(min-width:861px){.gabarits{grid-template-columns:repeat(3,1fr);gap:16px}.gab span{font-size:14px;padding:10px 8px}.gab{transition:transform .2s,box-shadow .2s}.gab:hover{transform:translateY(-3px);box-shadow:0 12px 28px #5b29331f}}
 .gab{position:relative;cursor:pointer;border:2px solid #ead9da;border-radius:14px;overflow:hidden;background:#fff}.gab input{position:absolute;opacity:0;inset:0;cursor:pointer}
-.gab img,.gab .neutral{display:block;width:100%;aspect-ratio:800/1131;object-fit:cover}.gab .neutral{display:grid;place-items:center;background:linear-gradient(160deg,#f6d9e0,#fbeef1);color:var(--berry);font:400 28px 'DM Serif Display',serif}
+.gab img,.gab .neutral{display:block;width:100%;height:auto;aspect-ratio:800/1131;object-fit:cover}.gab .neutral{display:grid;place-items:center;background:linear-gradient(160deg,#f6d9e0,#fbeef1);color:var(--berry);font:400 28px 'DM Serif Display',serif}
 .gab span{display:block;padding:7px 8px;font:700 12px 'DM Sans',sans-serif;text-align:center}
 .gab:has(input:checked){border-color:var(--berry);box-shadow:0 0 0 3px #eebdca}.gab:has(input:focus-visible){outline:3px solid #d9b796}
 .actions{display:flex;gap:10px;justify-content:space-between;margin-top:26px;flex-wrap:wrap}.actions.end{justify-content:flex-end}
@@ -42,3 +42,4 @@
 @media(max-width:860px){.creer-grid{grid-template-columns:1fr;gap:22px}.preview{position:static;order:2}.choices.two{grid-template-columns:1fr}}
 .ki{display:inline-block;width:1.56em;height:1em;background:currentColor;-webkit-mask:url(/koala.svg) center/contain no-repeat;mask:url(/koala.svg) center/contain no-repeat;vertical-align:-.16em}
 .spine .ki{font-size:26px;color:var(--berry);opacity:.55}
+.gab .neutral .ki{font-size:46px;opacity:.6}

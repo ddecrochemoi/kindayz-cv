@@ -76,3 +76,20 @@ dialog.cv .badges{margin-bottom:4px}
 .piece.doc{width:auto;height:auto;padding:8px 12px;font-size:13px;font-weight:700;color:var(--berry);text-decoration:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .piece.doc.locked{font-weight:500;opacity:.7}
 .pieces-note{font-size:12px;opacity:.7;margin:6px 0 0}
+
+/* --- Affiche : le texte du CV écrit dans le gabarit choisi --- */
+.poster{position:relative;width:100%;aspect-ratio:800/1131;overflow:hidden;background:var(--tint,#fbeef1)}
+.poster>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.poster .pz{position:absolute;overflow:hidden;color:#2a1a1f;font-family:'DM Sans',sans-serif;font-weight:500;line-height:1.22;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical}
+.poster.center .pz{text-align:center}
+.poster .pz.ph{color:#2a1a1f80;font-style:italic}
+.grid-card.poster-card,.swipe-card.poster-card{flex-direction:column}
+.poster-card .poster{cursor:pointer}
+.poster-card .card-main{padding:14px 16px 16px}
+.poster-card .who{margin:8px 0 0}
+.deck{align-items:flex-start}
+.deck .swipe-card.poster-card{height:auto;flex-basis:min(86vw,400px)}
+dialog.cv .poster{border-radius:14px;margin:10px 0 12px;cursor:default}
+dialog.cv details{margin:0 0 12px}dialog.cv summary{cursor:pointer;font-weight:700;color:var(--berry);font-size:14px}
+dialog.cv details p{margin:10px 0 0;font-size:15px;line-height:1.55}
+.preview .poster{border-radius:16px;box-shadow:0 14px 34px #5b29331f}

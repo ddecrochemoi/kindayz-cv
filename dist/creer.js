@@ -51,6 +51,9 @@
     const box = document.querySelector('#preview'), amitie = val('intention') === 'Rencontre amicale', f = she();
     box.dataset.kind = amitie ? 'amitie' : 'amour';
     const file = (GABARITS.find((g) => g[0] === val('gabarit')) || [])[1];
+    // Avec un gabarit illustré, l'aperçu est l'affiche elle-même, avec le texte écrit dedans.
+    const art = file && window.KindayzGabarits ? KindayzGabarits.poster(file, { caractere: val('caractere'), passions: val('passions'), defaut: val('defaut'), souvenir: val('souvenir') }, ['Son caractère s’écrira ici', f ? 'Ce qu’elle aime' : 'Ce qu’il aime', 'Son petit défaut', 'Votre souvenir']) : null;
+    if (art) { box.replaceChildren(art); return; }
     const spine = el('div', { className: 'spine' });
     if (file) spine.append(Object.assign(el('img', { src: '/templates/' + file + '.webp', alt: '' }), { width: 800, height: 1131 })); else spine.append(amitie ? el('span', { className: 'ki' }) : el('span', { textContent: '♡' }));
     const h = hook(val('caractere')), relation = val('relation');

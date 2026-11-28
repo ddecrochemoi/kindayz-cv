@@ -388,7 +388,7 @@ def catalogue_page(c):
 <dialog class="cv" id="cv-dialog"><div class="in" id="cv-body"></div></dialog>
 </div>
 <footer><nav aria-label="Autres pages">{footer_links()}</nav>Kindayz, une marque de Becool Studio — les belles connexions commencent par un geste.</footer>
-{demo}<script src="/catalogue.js"></script></body></html>
+{demo}<script src="/gabarits.js"></script><script src="/catalogue.js"></script></body></html>
 """
 
 def home_head():

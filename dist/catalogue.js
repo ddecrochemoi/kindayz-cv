@@ -47,7 +47,7 @@
     const others = voices.map((v) => v.relation.toLowerCase());
     const signed = [c.relation.toLowerCase()].concat(others);
     const authors = signed.length > 1 ? signed.slice(0, -1).join(', ') + ' et ' + signed[signed.length - 1] : signed[0];
-    return { id: 'cv-' + c.id, gender: c.genre, paras, author: (she ? 'Présentée par ' : 'Présenté par ') + authors, voices: voices.length + 1, validated: c.validated, direct: !!c.direct, files, demo: false, art: GABARITS[c.gabarit] || '', hook: hook(c.caractere), defaut: c.defaut || '' };
+    return { id: 'cv-' + c.id, gender: c.genre, paras, author: (she ? 'Présentée par ' : 'Présenté par ') + authors, voices: voices.length + 1, validated: c.validated, direct: !!c.direct, files, fields: { caractere: c.caractere, passions: c.passions, defaut: c.defaut, souvenir: c.souvenir }, extra: voices.map((v) => v.relation + ' ajoute : ' + v.body), demo: false, art: GABARITS[c.gabarit] || '', hook: hook(c.caractere), defaut: c.defaut || '' };
   }
   function fromDemo(p) { return { id: 'ex-' + p.id, gender: p.gender, paras: p.paras, author: p.author, validated: false, demo: true, art: '', hook: hook(p.paras[0]), defaut: '' }; }
 
@@ -90,16 +90,30 @@
     b.addEventListener('click', () => { favs.has(p.id) ? favs.delete(p.id) : favs.add(p.id); save(FAV_KEY, favs); paint(); counts(); if (view === 'favs') render(); });
     paint(); return b;
   }
+  // L'affiche du gabarit, avec le texte du CV écrit dedans (rien si le CV n'a pas de gabarit illustré).
+  function poster(p) { return p.art && p.fields && window.KindayzGabarits ? KindayzGabarits.poster(p.art, p.fields) : null; }
   function open(p) {
     const d = $('#cv-dialog'), box = $('#cv-body'); box.replaceChildren();
-    box.append(badges(p), el('h2', { textContent: title(p) }), el('p', { className: 'who', textContent: p.author }));
-    p.paras.forEach((t) => box.append(el('p', { textContent: t })));
+    const art = poster(p);
+    if (art) {
+      const full = el('details', {}, [el('summary', { textContent: 'Lire le texte en entier' })]);
+      p.paras.forEach((t) => full.append(el('p', { textContent: t })));
+      box.append(badges(p), art, el('p', { className: 'who', textContent: p.author }), full);
+    } else {
+      box.append(badges(p), el('h2', { textContent: title(p) }), el('p', { className: 'who', textContent: p.author }));
+      p.paras.forEach((t) => box.append(el('p', { textContent: t })));
+    }
     box.append(pieces(p));
     box.append(el('div', { className: 'card-actions' }, [chatLink(p), favButton(p), Object.assign(el('button', { type: 'button', textContent: 'Fermer' }), { onclick: () => d.close() })]));
     d.showModal();
   }
   function gridCard(p) {
     const more = el('button', { type: 'button', textContent: 'Lire le CV' }); more.addEventListener('click', () => open(p));
+    const art = poster(p);
+    if (art) {
+      art.addEventListener('click', () => open(p));
+      return el('article', { className: 'grid-card poster-card' }, [art, el('div', { className: 'card-main' }, [badges(p), el('p', { className: 'who', textContent: p.author }), el('div', { className: 'card-actions' }, [more, favButton(p), chatLink(p)])])]);
+    }
     const kids = [badges(p), el('h3', { textContent: title(p) }), el('p', { className: 'who', textContent: p.author })];
     if (p.defaut) kids.push(el('p', { className: 'chipline', textContent: 'Son petit défaut : ' + p.defaut }));
     kids.push(el('div', { className: 'card-actions' }, [more, favButton(p), chatLink(p)]));
@@ -116,6 +130,12 @@
   /* ---- Carrousel : les portraits défilent de droite à gauche, un à la fois ---- */
   const posEl = $('#pos'), prevBtn = $('#b-prev'), nextBtn = $('#b-next');
   function slide(p) {
+    const art = poster(p);
+    if (art) {
+      art.addEventListener('click', () => open(p));
+      const extra = el('div', { className: 'body' }); (p.extra || []).forEach((t) => extra.append(el('p', { textContent: t }))); extra.append(pieces(p));
+      return el('article', { className: 'swipe-card poster-card' }, [art, el('div', { className: 'card-main' }, [badges(p), el('p', { className: 'who', textContent: p.author }), extra, el('div', { className: 'card-actions' }, [favButton(p), chatLink(p)])])]);
+    }
     const body = el('div', { className: 'body' }); p.paras.forEach((t) => body.append(el('p', { textContent: t }))); body.append(pieces(p));
     const h = el('h3', { textContent: title(p) });
     const card = el('article', { className: 'swipe-card' }, [spine(p), el('div', { className: 'card-main' }, [badges(p), h, el('p', { className: 'who', textContent: p.author }), body, el('div', { className: 'card-actions' }, [favButton(p), chatLink(p)])])]);
