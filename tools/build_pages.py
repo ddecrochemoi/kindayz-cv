@@ -168,6 +168,7 @@ def plain(t): return re.sub(r"<[^>]+>", "", t)
 
 def footer_links(current=None):
     links = [("/", "Accueil")] + [(f"/{p['slug']}/", p["h1"]) for p in PAGES if p["slug"] != current]
+    links.append(("/confidentialite/", "Confidentialité"))
     return "".join(f'<a href="{u}">{e(t)}</a>' for u, t in links)
 
 def page(p):
@@ -206,6 +207,56 @@ def page(p):
 <footer><nav aria-label="Autres pages">{footer_links(p['slug'])}</nav>Kindayz — les belles connexions commencent par un geste.</footer></body></html>
 """
 
+PRIVACY = [
+  ("Qui est responsable de vos données ?", [
+    "Le site kindayz.app est édité par <strong>Said Bezaiou — Becool Studio</strong>, responsable du traitement des données personnelles collectées sur le site.",
+    "Contact pour toute question ou demande : <a href=\"mailto:contact@kindayz.app\">contact@kindayz.app</a>.",
+  ]),
+  ("Quelles données collectons-nous ?", [
+    "<strong>Votre compte.</strong> Votre adresse e-mail. Si vous vous connectez avec Google, nous recevons aussi votre nom et votre photo de profil Google ; nous ne recevons jamais votre mot de passe Google.",
+    "<strong>Les CV que vous créez.</strong> Le texte du portrait (caractère, goûts, souvenir, petit défaut), l’intention, votre lien avec la personne et le gabarit choisi.",
+    "<strong>L’adresse e-mail de la personne présentée</strong>, uniquement si vous choisissez de lui envoyer le CV pour validation. Elle sert à cet envoi et n’est jamais affichée.",
+    "<strong>Le paiement.</strong> Il est traité par Stripe : nous ne voyons et ne conservons aucun numéro de carte. Nous conservons la référence du paiement, son montant et sa date.",
+    "<strong>Des données techniques</strong> nécessaires au fonctionnement et à la sécurité (journaux de connexion des serveurs).",
+  ]),
+  ("Le portrait d’une autre personne", [
+    "Un CV Kindayz décrit souvent une personne qui n’est pas celle qui écrit. Pour la protéger, le portrait doit rester anonyme : pas de nom, de photo, de coordonnées ni de lieu précis. La personne qui rédige le confirme avant de payer.",
+    "Si vous pensez qu’un portrait vous concerne et souhaitez le faire modifier ou retirer, écrivez à <a href=\"mailto:contact@kindayz.app\">contact@kindayz.app</a> : nous traiterons votre demande.",
+  ]),
+  ("Pourquoi utilisons-nous ces données ?", [
+    "Pour créer et gérer votre compte, enregistrer et afficher vos CV, traiter le paiement, envoyer les e-mails nécessaires au service (code de connexion, demande de validation) et répondre à vos demandes. Ces traitements reposent sur l’exécution du service que vous demandez, et sur nos obligations légales pour les justificatifs de paiement.",
+    "Nous ne vendons pas vos données et nous ne les utilisons pas à des fins publicitaires.",
+  ]),
+  ("Qui y a accès ?", [
+    "Vos données sont accessibles à l’éditeur du site et à ses prestataires techniques, uniquement pour faire fonctionner le service :",
+    "<strong>Supabase</strong> (base de données et comptes, hébergés dans l’Union européenne) ; <strong>Stripe</strong> (paiement) ; <strong>Brevo</strong> (envoi des e-mails) ; <strong>GitHub Pages</strong> (hébergement des pages du site) ; <strong>Google</strong> (connexion avec Google, si vous la choisissez, et polices d’affichage).",
+    "Certains de ces prestataires sont établis aux États-Unis ; les transferts sont alors encadrés par les garanties prévues par le RGPD.",
+  ]),
+  ("Combien de temps les conservons-nous ?", [
+    "Votre compte et vos CV sont conservés tant que votre compte existe. Vous pouvez demander leur suppression à tout moment par e-mail. Les justificatifs de paiement sont conservés pendant la durée imposée par la loi.",
+  ]),
+  ("Cookies", [
+    "Kindayz n’utilise pas de cookies publicitaires ni de mesure d’audience. Le site enregistre dans votre navigateur ce qui est nécessaire pour vous garder connecté et pour conserver le brouillon de votre CV pendant la connexion.",
+  ]),
+  ("Vos droits", [
+    "Vous pouvez accéder à vos données, les faire rectifier ou supprimer, vous opposer à leur traitement ou en demander la portabilité, en écrivant à <a href=\"mailto:contact@kindayz.app\">contact@kindayz.app</a>. Vous pouvez aussi adresser une réclamation à la CNIL (cnil.fr).",
+  ]),
+]
+
+def privacy_page():
+    url = f"{SITE}/confidentialite/"
+    title = "Règles de confidentialité"
+    desc = "Quelles données personnelles Kindayz collecte, pourquoi, qui y a accès et comment exercer vos droits."
+    body = "".join(f"<h2>{e(t)}</h2>" + "".join(f"<p>{para}</p>" for para in paras) for t, paras in PRIVACY)
+    return f"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{e(title)} | Kindayz</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{url}">
+<link rel="stylesheet" href="/pages.css"></head>
+<body><header><div class="bar"><a class="logo" href="/"><span>✳</span>kindayz.</a><a class="cta" href="/#creation">Créer un CV</a></div>
+<div class="hero"><div class="crumb"><a href="/">Kindayz</a> › {e(title)}</div><h1>{e(title)}</h1><p class="lead">{e(desc)}</p></div></header>
+<main>{body}<p class="note">Dernière mise à jour : {TODAY}.</p></main>
+<footer><nav aria-label="Autres pages">{footer_links()}</nav>Kindayz — les belles connexions commencent par un geste.</footer></body></html>
+"""
+
 def home_head():
     desc = "Kindayz, l’alternative aux applications de rencontre : vos proches écrivent votre portrait dans un CV du lien, pour une rencontre amoureuse ou amicale. 4,99 € par CV, sans abonnement."
     title = "Kindayz — Le CV du lien : vos proches vous présentent"
@@ -225,7 +276,7 @@ def home_head():
     # Remplace tout ce qui se trouve entre le viewport et <style> (titre, description, anciennes balises).
     new, n = re.subn(r'(<meta name="viewport"[^>]*>).*?(<style>)', lambda m: m.group(1) + head + m.group(2), idx, count=1, flags=re.S)
     assert n == 1
-    links = '<span class="foot-links">' + "".join(f'<a href="/{p["slug"]}/">{e(p["h1"])}</a>' for p in PAGES) + "</span>"
+    links = '<span class="foot-links">' + "".join(f'<a href="/{p["slug"]}/">{e(p["h1"])}</a>' for p in PAGES) + '<a href="/confidentialite/">Confidentialité</a></span>'
     new = re.sub(r'<span class="foot-links">.*?</span>', "", new, flags=re.S)
     assert new.count("<footer>") == 1
     new = new.replace("<footer>", "<footer>" + links, 1)
@@ -238,8 +289,10 @@ def main():
     for p in PAGES:
         d = DIST / p["slug"]; d.mkdir(exist_ok=True)
         (d / "index.html").write_text(page(p), encoding="utf-8")
+    (DIST / "confidentialite").mkdir(exist_ok=True)
+    (DIST / "confidentialite" / "index.html").write_text(privacy_page(), encoding="utf-8")
     home_head()
-    urls = [SITE + "/"] + [f"{SITE}/{p['slug']}/" for p in PAGES]
+    urls = [SITE + "/"] + [f"{SITE}/{p['slug']}/" for p in PAGES] + [SITE + "/confidentialite/"]
     (DIST / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
         "".join(f"  <url><loc>{u}</loc><lastmod>{TODAY}</lastmod></url>\n" for u in urls) + "</urlset>\n", encoding="utf-8")
     (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /compte.html\nDisallow: /merci.html\nDisallow: /paiement-annule.html\nDisallow: /validation.html\n\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
