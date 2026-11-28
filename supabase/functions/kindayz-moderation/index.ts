@@ -12,7 +12,7 @@ const ADMIN = "contact@kindayz.app";
 const BUCKET = "kindayz-pieces";
 const TOKEN_RE = /^[a-f0-9]{64}$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-const FIELDS = "id,status,is_hidden,livemode,validation_status,intention,relation,genre,caractere,passions,souvenir,defaut,gabarit,created_at,moderation_token";
+const FIELDS = "id,owner_id,status,is_hidden,livemode,validation_status,intention,relation,genre,caractere,passions,souvenir,defaut,gabarit,created_at,moderation_token";
 const KINDS: Record<string, string> = {
   cv: "Nouveau CV publié",
   edit: "Texte d’un CV modifié",
@@ -66,6 +66,36 @@ async function alert(db: Db, cv: any, kind: string) {
   } catch (e) {
     console.error("moderation mail error", (e as Error).message);
     return false;
+  }
+}
+
+// L'auteur est prévenu quand son CV est retiré du site ou remis en ligne par l'éditeur.
+async function tellOwner(db: Db, ownerId: string | null, hidden: boolean) {
+  const key = Deno.env.get("KINDAYZ_BREVO_API_KEY") ?? Deno.env.get("BREVO_API_KEY") ?? "";
+  if (!key || !ownerId) return;
+  const { data } = await db.auth.admin.getUserById(ownerId);
+  const to = data?.user?.email;
+  if (!to) return;
+  const title = hidden ? "Votre CV Kindayz a été retiré du site" : "Votre CV Kindayz est de nouveau en ligne";
+  const body = hidden
+    ? "Après relecture, l’équipe Kindayz a retiré du site l’un de vos CV : il ne respecte pas nos règles (par exemple un élément permettant d’identifier la personne, ou un contenu inapproprié). Rien n’est supprimé : vous le retrouvez dans votre espace, où vous pouvez le corriger. Pour toute question ou pour demander sa remise en ligne, répondez à cet e-mail."
+    : "Après relecture, l’équipe Kindayz a remis en ligne votre CV. Il est de nouveau visible sur le site.";
+  const link = `${SITE}/compte.html`;
+  try {
+    await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: { "api-key": key, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        sender: { name: "Kindayz", email: ADMIN },
+        replyTo: { email: ADMIN },
+        to: [{ email: to }],
+        subject: title,
+        textContent: `Bonjour,\n\n${body}\n\nVotre espace : ${link}\n\nL’équipe Kindayz`,
+        htmlContent: `<div style="font-family:Georgia,serif;color:#381c29;max-width:520px;margin:auto;padding:24px;line-height:1.6"><h1 style="font-size:22px;color:#59263b">${esc(title)}</h1><p>${esc(body)}</p><p><a href="${link}" style="display:inline-block;border-radius:50px;padding:14px 23px;background:#59263b;color:#fff;font-weight:700;text-decoration:none">Ouvrir mon espace</a></p></div>`,
+      }),
+    });
+  } catch (e) {
+    console.error("owner mail error", (e as Error).message);
   }
 }
 
@@ -142,7 +172,9 @@ Deno.serve(async (req: Request) => {
   if (b.action === "hide" || b.action === "show") {
     const { error } = await db.from("kindayz_cv").update({ is_hidden: b.action === "hide" }).eq("id", cv.id);
     if (error) return out({ error: "storage_failed" }, 500);
+    const changed = cv.is_hidden !== (b.action === "hide");
     cv.is_hidden = b.action === "hide";
+    if (changed) await tellOwner(db, cv.owner_id, cv.is_hidden);
     return out(await view(db, cv), 200);
   }
   if (b.action === "remove_piece") {

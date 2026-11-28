@@ -87,13 +87,13 @@ Deno.serve(async (req: Request) => {
   let b: any;
   try { b = await req.json(); } catch { return out({ error: "invalid_input" }, 400); }
 
-  // Inviter un proche : crée (une fois) le lien d'invitation du CV.
+  // Inviter un proche : crée (une fois) le lien d'invitation du CV. Avec renew, l'ancien lien cesse de fonctionner.
   if (b.action === "invite") {
     if (typeof b.id !== "string" || !UUID_RE.test(b.id)) return out({ error: "invalid_input" }, 400);
     const { data: cv } = await db.from("kindayz_cv").select("id,status,invite_token").eq("id", b.id).eq("owner_id", user.id).maybeSingle();
     if (!cv || cv.status !== "paid") return out({ error: "not_found" }, 404);
     let token = cv.invite_token;
-    if (!token) {
+    if (!token || b.renew === true) {
       token = [...crypto.getRandomValues(new Uint8Array(32))].map((x) => x.toString(16).padStart(2, "0")).join("");
       const { error } = await db.from("kindayz_cv").update({ invite_token: token }).eq("id", cv.id);
       if (error) return out({ error: "storage_failed" }, 500);

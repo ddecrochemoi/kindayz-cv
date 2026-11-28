@@ -213,6 +213,10 @@ def main():
     check("l'auteur obtient un lien d'invitation", code == 200 and "/contribuer.html?jeton=" in j.get("invite_url", ""), (code, j))
     jeton = j["invite_url"].split("jeton=")[1]
     check("le lien reste le même si on le redemande", call("POST", ACC, E, {"action": "invite", "id": e_cv})[1]["invite_url"].endswith(jeton))
+    old = jeton
+    code, j = call("POST", ACC, E, {"action": "invite", "id": e_cv, "renew": True}); jeton = j["invite_url"].split("jeton=")[1]
+    check("l'auteur renouvelle le lien : l'ancien ne fonctionne plus", code == 200 and jeton != old and call("GET", K + "?jeton=" + old)[0] == 404)
+    check("un autre compte ne peut pas renouveler le lien", call("POST", ACC, B, {"action": "invite", "id": e_cv, "renew": True})[0] == 404)
     check("jeton d'invitation inconnu → 404", call("GET", K + "?jeton=" + "0" * 64)[0] == 404)
     code, j = call("GET", K + "?jeton=" + jeton)
     check("l'invité voit de quoi il s'agit, 2 places", code == 200 and j["places"] == 2 and j["cv"]["relation"] == "Son ami" and j["cv"]["hook"], (code, j))
