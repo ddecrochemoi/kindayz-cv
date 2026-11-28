@@ -26,7 +26,7 @@
   function spine(p) {
     const d = el('div', { className: 'spine' });
     if (p.art) { const i = el('img', { src: '/templates/' + p.art + '.webp', alt: '', loading: 'lazy' }); i.width = 800; i.height = 1131; d.append(i); }
-    else d.append(el('span', { textContent: KIND === 'amour' ? '♡' : '✳' }));
+    else d.append(el('span', { textContent: KIND === 'amour' ? '♡' : '✦' }));
     return d;
   }
   function badges(p) {
@@ -44,7 +44,7 @@
   function fromDemo(p) { return { id: 'ex-' + p.id, gender: p.gender, paras: p.paras, author: p.author, validated: false, demo: true, art: '', hook: hook(p.paras[0]), defaut: '' }; }
 
   function title(p) { return p.hook ? '« ' + p.hook + ' »' : (p.gender === 'f' ? 'Un portrait raconté par ses proches' : 'Une histoire racontée par ses proches'); }
-  function label(p) { return (KIND === 'amour' ? '♡ CV de l’amour' : '✳ CV de l’amitié') + (p.demo ? ' · exemple' : ''); }
+  function label(p) { return (KIND === 'amour' ? '♡ CV de l’amour' : '✦ CV de l’amitié') + (p.demo ? ' · exemple' : ''); }
   function chatLink(p) {
     // Les messages arrivent dans l'espace du proche qui a écrit le CV (messagerie Kindayz).
     if (p.demo) { const s = el('button', { type: 'button', textContent: 'Portrait d’exemple', disabled: true }); s.title = 'Ce portrait est un exemple fictif : on ne peut pas lui écrire.'; s.style.opacity = '.5'; return s; }
@@ -56,7 +56,7 @@
   }
   function favButton(p) {
     const b = el('button', { type: 'button' });
-    const paint = () => { b.textContent = favs.has(p.id) ? '♥ Dans mes favoris' : '♡ Ajouter aux favoris'; b.setAttribute('aria-pressed', favs.has(p.id)); };
+    const paint = () => { b.textContent = favs.has(p.id) ? '♥︎ Dans mes favoris' : '♡ Ajouter aux favoris'; b.setAttribute('aria-pressed', favs.has(p.id)); };
     b.addEventListener('click', () => { favs.has(p.id) ? favs.delete(p.id) : favs.add(p.id); save(FAV_KEY, favs); paint(); counts(); if (view === 'favs') render(); });
     paint(); return b;
   }
