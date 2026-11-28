@@ -1,5 +1,6 @@
 // Kindayz — crée le CV en attente de paiement puis une session Stripe Checkout.
 // La clé Stripe reste côté serveur (secret KINDAYZ_STRIPE_SECRET_KEY).
+// Le rédacteur doit être connecté (Supabase Auth) : le CV est rattaché à son compte.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const PRICE_ID = "price_1UgShIGmb3FMCszJ5t9FkIoi"; // CV du lien Kindayz — 4,99 € TTC
@@ -14,7 +15,7 @@ function cors(origin: string | null) {
   return {
     "Access-Control-Allow-Origin": allow,
     "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Access-Control-Allow-Headers": "content-type",
+    "Access-Control-Allow-Headers": "authorization, content-type",
     "Vary": "Origin",
   };
 }
@@ -80,6 +81,12 @@ Deno.serve(async (req: Request) => {
   }
 
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  const jwt = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
+  const { data: auth } = jwt ? await db.auth.getUser(jwt) : { data: { user: null } };
+  const user = auth?.user;
+  if (!user) return json({ error: "auth_required" }, 401, origin);
+  row.owner_id = user.id;
+
   const { data: cv, error: insErr } = await db.from("kindayz_cv").insert(row).select("id").single();
   if (insErr || !cv) {
     console.error("insert failed", insErr);
@@ -94,7 +101,8 @@ Deno.serve(async (req: Request) => {
   params.set("client_reference_id", cv.id);
   params.set("metadata[cv_id]", cv.id);
   params.set("payment_intent_data[metadata][cv_id]", cv.id);
-  params.set("success_url", `${SITE}/merci.html?session_id={CHECKOUT_SESSION_ID}`);
+  if (user.email) params.set("customer_email", user.email);
+  params.set("success_url", `${SITE}/compte.html?session_id={CHECKOUT_SESSION_ID}`);
   params.set("cancel_url", `${SITE}/paiement-annule.html`);
 
   const res = await fetch("https://api.stripe.com/v1/checkout/sessions", {
