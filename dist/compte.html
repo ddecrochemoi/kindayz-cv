@@ -63,6 +63,7 @@
     try{
       const j=await api('GET');list.replaceChildren();
       if(!j.cvs.length){list.append(el('div',{className:'card'},[el('p',{textContent:'Vous n’avez pas encore de CV.'}),el('a',{className:'btn',href:'/?test=1#creation',textContent:'Créer un CV'})]));}
+      if(j.cvs.length)list.append(el('div',{className:'actions'},[el('a',{className:'btn',href:'/?test=1#creation',textContent:'Créer un CV pour une autre personne'})]));
       j.cvs.forEach(cv=>list.append(card(cv)));
       $('#messages').hidden=false;
     }catch(e){list.replaceChildren(el('p',{className:'notice',textContent:'Vos CV n’ont pas pu être chargés ('+e.message+'). Rechargez la page.'}))}
