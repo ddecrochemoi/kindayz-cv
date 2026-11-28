@@ -167,7 +167,7 @@ def e(t): return html.escape(t, quote=True)
 def plain(t): return re.sub(r"<[^>]+>", "", t)
 
 def footer_links(current=None):
-    links = [("/", "Accueil")] + [(f"/{p['slug']}/", p["h1"]) for p in PAGES if p["slug"] != current]
+    links = [("/", "Accueil"), ("/cv-de-l-amour/", "CV de l’amour"), ("/cv-de-l-amitie/", "CV de l’amitié")] + [(f"/{p['slug']}/", p["h1"]) for p in PAGES if p["slug"] != current]
     links += [("/mentions-legales/", "Mentions légales"), ("/conditions-generales-de-vente/", "Conditions de vente"), ("/confidentialite/", "Confidentialité")]
     return "".join(f'<a href="{u}">{e(t)}</a>' for u, t in links)
 
@@ -346,6 +346,42 @@ def simple_page(slug, title, desc, sections):
 <footer><nav aria-label="Autres pages">{footer_links()}</nav>Kindayz, une marque de Becool Studio.</footer></body></html>
 """
 
+CATALOGUES = [
+  {"slug": "cv-de-l-amour", "kind": "amour", "other": ("cv-de-l-amitie", "Voir les CV de l’amitié"),
+   "title": "Les CV de l’amour : des portraits écrits par les proches", "h1": "Les CV de l’amour",
+   "desc": "Parcourez les CV de l’amour Kindayz : des portraits écrits par les proches. Faites défiler, gardez vos favoris et écrivez au proche qui présente la personne.",
+   "lead": "Des personnes présentées par ceux qui les connaissent. Faites défiler les portraits, gardez ceux qui vous touchent, puis écrivez."},
+  {"slug": "cv-de-l-amitie", "kind": "amitie", "other": ("cv-de-l-amour", "Voir les CV de l’amour"),
+   "title": "Les CV de l’amitié : rencontrer de nouveaux amis", "h1": "Les CV de l’amitié",
+   "desc": "Parcourez les CV de l’amitié Kindayz : des portraits pour une rencontre amicale. Faites défiler, gardez vos favoris et écrivez.",
+   "lead": "Une nouvelle ville, de nouvelles envies : des portraits pour se faire des amis, sans ambiguïté."},
+]
+
+def catalogue_page(c):
+    url = f"{SITE}/{c['slug']}/"
+    demo = '<script src="/profiles.js"></script>' if c["kind"] == "amour" else ""
+    return f"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{e(c['title'])} | Kindayz</title><meta name="description" content="{e(c['desc'])}"><link rel="canonical" href="{url}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Kindayz"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="{e(c['title'])}"><meta property="og:description" content="{e(c['desc'])}"><meta property="og:url" content="{url}"><meta property="og:image" content="{OG}"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/pages.css"><link rel="stylesheet" href="/catalogue.css"></head>
+<body><header><div class="bar"><a class="logo" href="/"><span>✳</span>kindayz.</a><a class="cta" href="/#creation">Créer un CV</a></div>
+<div class="hero"><div class="crumb"><a href="/">Kindayz</a> › {e(c['h1'])}</div><h1>{e(c['h1'])}</h1><p class="lead">{e(c['lead'])}</p>
+<div class="switch"><a href="/{c['other'][0]}/">{e(c['other'][1])} →</a></div></div></header>
+<div class="cat" id="catalogue" data-kind="{c['kind']}">
+<div class="cat-tools"><label>Rechercher<input id="f-search" type="search" placeholder="Un loisir, une qualité…"></label><label>Portraits<select id="f-gender"><option value="tous">Tous</option><option value="f">Elles</option><option value="m">Ils</option></select></label></div>
+<div class="tabs" role="tablist"><button type="button" role="tab" data-view="swipe" aria-selected="true">Faire défiler</button><button type="button" role="tab" data-view="list">Tous les portraits</button><button type="button" role="tab" data-view="favs" id="t-favs">Mes favoris (0)</button></div>
+<p class="info" id="cat-info" aria-live="polite">Chargement des portraits…</p>
+<section id="p-swipe"><div class="deck" id="deck"></div>
+<div class="deck-actions"><button class="round" type="button" id="b-pass">✕ Passer</button><button class="round" type="button" id="b-read">Lire le CV</button><button class="round primary" type="button" id="b-keep">♡ Garder</button></div>
+<p class="hint">Faites glisser vers la droite pour garder un portrait dans vos favoris, vers la gauche pour passer. Au clavier : flèches ← et →.</p></section>
+<section id="p-list" hidden><div class="grid" id="grid"></div></section>
+<section id="p-favs" hidden><div class="grid" id="favs"></div><p class="hint">Vos favoris sont enregistrés sur cet appareil uniquement.</p></section>
+<dialog class="cv" id="cv-dialog"><div class="in" id="cv-body"></div></dialog>
+</div>
+<footer><nav aria-label="Autres pages">{footer_links()}</nav>Kindayz, une marque de Becool Studio — les belles connexions commencent par un geste.</footer>
+{demo}<script src="/catalogue.js"></script></body></html>
+"""
+
 def home_head():
     desc = "Kindayz, l’alternative aux applications de rencontre : vos proches écrivent votre portrait dans un CV du lien, pour une rencontre amoureuse ou amicale. 4,99 € par CV, sans abonnement."
     title = "Kindayz — Le CV du lien : vos proches vous présentent"
@@ -366,7 +402,7 @@ def home_head():
     # Remplace tout ce qui se trouve entre le viewport et <style> (titre, description, anciennes balises).
     new, n = re.subn(r'(<meta name="viewport"[^>]*>).*?(<style>)', lambda m: m.group(1) + head + m.group(2), idx, count=1, flags=re.S)
     assert n == 1
-    links = '<span class="foot-links">' + "".join(f'<a href="/{p["slug"]}/">{e(p["h1"])}</a>' for p in PAGES) + '<a href="/mentions-legales/">Mentions légales</a><a href="/conditions-generales-de-vente/">Conditions de vente</a><a href="/confidentialite/">Confidentialité</a></span>'
+    links = '<span class="foot-links"><a href="/cv-de-l-amour/">CV de l’amour</a><a href="/cv-de-l-amitie/">CV de l’amitié</a>' + "".join(f'<a href="/{p["slug"]}/">{e(p["h1"])}</a>' for p in PAGES) + '<a href="/mentions-legales/">Mentions légales</a><a href="/conditions-generales-de-vente/">Conditions de vente</a><a href="/confidentialite/">Confidentialité</a></span>'
     new = re.sub(r'<span class="foot-links">.*?</span>', "", new, flags=re.S)
     assert new.count("<footer>") == 1
     new = new.replace("<footer>", "<footer>" + links, 1)
@@ -379,6 +415,9 @@ def main():
     for p in PAGES:
         d = DIST / p["slug"]; d.mkdir(exist_ok=True)
         (d / "index.html").write_text(page(p), encoding="utf-8")
+    for c in CATALOGUES:
+        (DIST / c["slug"]).mkdir(exist_ok=True)
+        (DIST / c["slug"] / "index.html").write_text(catalogue_page(c), encoding="utf-8")
     (DIST / "confidentialite").mkdir(exist_ok=True)
     (DIST / "confidentialite" / "index.html").write_text(privacy_page(), encoding="utf-8")
     (DIST / "mentions-legales").mkdir(exist_ok=True)
@@ -386,7 +425,7 @@ def main():
     (DIST / "conditions-generales-de-vente").mkdir(exist_ok=True)
     (DIST / "conditions-generales-de-vente" / "index.html").write_text(simple_page("conditions-generales-de-vente", "Conditions générales de vente", "Prix, commande, paiement, droit de rétractation et règles de contenu des CV Kindayz.", CGV), encoding="utf-8")
     home_head()
-    urls = [SITE + "/"] + [f"{SITE}/{p['slug']}/" for p in PAGES] + [SITE + "/mentions-legales/", SITE + "/conditions-generales-de-vente/", SITE + "/confidentialite/"]
+    urls = [SITE + "/"] + [f"{SITE}/{c['slug']}/" for c in CATALOGUES] + [f"{SITE}/{p['slug']}/" for p in PAGES] + [SITE + "/mentions-legales/", SITE + "/conditions-generales-de-vente/", SITE + "/confidentialite/"]
     (DIST / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
         "".join(f"  <url><loc>{u}</loc><lastmod>{TODAY}</lastmod></url>\n" for u in urls) + "</urlset>\n", encoding="utf-8")
     (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /compte.html\nDisallow: /merci.html\nDisallow: /paiement-annule.html\nDisallow: /validation.html\n\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
@@ -401,7 +440,9 @@ def main():
       "- Langue : français. Service réservé aux personnes majeures (18 ans et plus).",
       "- Éditeur : Becool Studio (SAS, Paris), dont Kindayz est une marque. Contact : contact@kindayz.app.",
       f"- État ({TODAY}) : {LAUNCH}", "",
-      "## Pages"] + [f"- [{p['h1']}]({SITE}/{p['slug']}/) : {p['desc']}" for p in PAGES] + [f"- [Accueil]({SITE}/) : présentation du concept et création d’un CV.", ""]
+      "## Pages",
+      f"- [Les CV de l’amour]({SITE}/cv-de-l-amour/) : consulter les portraits pour une rencontre amoureuse.",
+      f"- [Les CV de l’amitié]({SITE}/cv-de-l-amitie/) : consulter les portraits pour une rencontre amicale."] + [f"- [{p['h1']}]({SITE}/{p['slug']}/) : {p['desc']}" for p in PAGES] + [f"- [Accueil]({SITE}/) : présentation du concept et création d’un CV.", ""]
     (DIST / "llms.txt").write_text("\n".join(llms), encoding="utf-8")
     print("pages:", len(PAGES), "| urls:", len(urls))
 

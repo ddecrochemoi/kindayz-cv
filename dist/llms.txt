@@ -13,6 +13,8 @@
 - État (2026-11-28) : Kindayz est en phase de lancement : les portraits visibles sur le site sont des exemples, et la publication des CV ouvrira progressivement.
 
 ## Pages
+- [Les CV de l’amour](https://kindayz.app/cv-de-l-amour/) : consulter les portraits pour une rencontre amoureuse.
+- [Les CV de l’amitié](https://kindayz.app/cv-de-l-amitie/) : consulter les portraits pour une rencontre amicale.
 - [L’alternative aux applications de rencontre](https://kindayz.app/alternative-applications-de-rencontre/) : Fatigué de swiper ? Avec Kindayz, ce sont vos proches qui vous présentent dans un CV du lien. Pas d’algorithme, pas d’abonnement : 4,99 € par CV.
 - [Présenter un ami célibataire, simplement](https://kindayz.app/presenter-un-ami-celibataire/) : Vous connaissez quelqu’un de bien qui mérite d’être rencontré ? Écrivez son CV Kindayz en quelques minutes : un portrait anonyme, sincère, pour l’amour ou l’amitié.
 - [Se faire de nouveaux amis à l’âge adulte](https://kindayz.app/rencontre-amicale/) : Nouvelle ville, nouvelle vie, envie de nouvelles têtes ? Les CV de l’amitié Kindayz permettent de se faire présenter pour une rencontre amicale, sans ambiguïté.
