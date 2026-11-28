@@ -198,10 +198,10 @@ def page(p):
 <meta property="og:type" content="article"><meta property="og:site_name" content="Kindayz"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="{e(p['title'])}"><meta property="og:description" content="{e(p['desc'])}"><meta property="og:url" content="{url}"><meta property="og:image" content="{OG}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/pages.css">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script></head>
-<body><header><div class="bar"><a class="logo" href="/"><span>✳</span>kindayz.</a><a class="cta" href="/#creation">Créer un CV</a></div>
+<body><header><div class="bar"><a class="logo" href="/"><span>✳</span>kindayz.</a><a class="cta" href="/creer/">Créer un CV</a></div>
 <div class="hero"><div class="crumb"><a href="/">Kindayz</a> › {e(p['h1'])}</div><h1>{e(p['h1'])}</h1><p class="lead">{e(p['lead'])}</p></div></header>
 <main>{''.join(body)}
-<div class="box"><h2>Un proche mérite d’être rencontré ?</h2><p>Racontez-le dans un CV Kindayz, pour une rencontre amoureuse ou amicale. 4,99 € par CV, sans abonnement.</p><a class="cta" href="/#creation">Créer un CV pour un proche</a></div>
+<div class="box"><h2>Un proche mérite d’être rencontré ?</h2><p>Racontez-le dans un CV Kindayz, pour une rencontre amoureuse ou amicale. 4,99 € par CV, sans abonnement.</p><a class="cta" href="/creer/">Créer un CV pour un proche</a></div>
 <p class="note">{e(LAUNCH)}</p></main>
 <footer><nav aria-label="Autres pages">{footer_links(p['slug'])}</nav>Kindayz, une marque de Becool Studio — les belles connexions commencent par un geste.</footer></body></html>
 """
@@ -251,7 +251,7 @@ def privacy_page():
     return f"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)} | Kindayz</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{url}">
 <link rel="stylesheet" href="/pages.css"></head>
-<body><header><div class="bar"><a class="logo" href="/"><span>✳</span>kindayz.</a><a class="cta" href="/#creation">Créer un CV</a></div>
+<body><header><div class="bar"><a class="logo" href="/"><span>✳</span>kindayz.</a><a class="cta" href="/creer/">Créer un CV</a></div>
 <div class="hero"><div class="crumb"><a href="/">Kindayz</a> › {e(title)}</div><h1>{e(title)}</h1><p class="lead">{e(desc)}</p></div></header>
 <main>{body}<p class="note">Dernière mise à jour : {TODAY}.</p></main>
 <footer><nav aria-label="Autres pages">{footer_links()}</nav>Kindayz, une marque de Becool Studio — les belles connexions commencent par un geste.</footer></body></html>
@@ -342,7 +342,7 @@ def simple_page(slug, title, desc, sections):
     return f"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)} | Kindayz</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{url}">
 <link rel="stylesheet" href="/pages.css"></head>
-<body><header><div class="bar"><a class="logo" href="/"><span>✳</span>kindayz.</a><a class="cta" href="/#creation">Créer un CV</a></div>
+<body><header><div class="bar"><a class="logo" href="/"><span>✳</span>kindayz.</a><a class="cta" href="/creer/">Créer un CV</a></div>
 <div class="hero"><div class="crumb"><a href="/">Kindayz</a> › {e(title)}</div><h1>{e(title)}</h1><p class="lead">{e(desc)}</p></div></header>
 <main>{body}<p class="note">Dernière mise à jour : {TODAY}.</p></main>
 <footer><nav aria-label="Autres pages">{footer_links()}</nav>Kindayz, une marque de Becool Studio.</footer></body></html>
@@ -366,7 +366,7 @@ def catalogue_page(c):
 <title>{e(c['title'])} | Kindayz</title><meta name="description" content="{e(c['desc'])}"><link rel="canonical" href="{url}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Kindayz"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="{e(c['title'])}"><meta property="og:description" content="{e(c['desc'])}"><meta property="og:url" content="{url}"><meta property="og:image" content="{OG}"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/pages.css"><link rel="stylesheet" href="/catalogue.css"></head>
-<body><header><div class="bar"><a class="logo" href="/"><span>✳</span>kindayz.</a><a class="cta" href="/#creation">Créer un CV</a></div>
+<body><header><div class="bar"><a class="logo" href="/"><span>✳</span>kindayz.</a><a class="cta" href="/creer/">Créer un CV</a></div>
 <div class="hero"><div class="crumb"><a href="/">Kindayz</a> › {e(c['h1'])}</div><h1>{e(c['h1'])}</h1><p class="lead">{e(c['lead'])}</p>
 <div class="switch"><a href="/{c['other'][0]}/">{e(c['other'][1])} →</a></div></div></header>
 <div class="cat" id="catalogue" data-kind="{c['kind']}">
@@ -427,7 +427,7 @@ def main():
     (DIST / "conditions-generales-de-vente").mkdir(exist_ok=True)
     (DIST / "conditions-generales-de-vente" / "index.html").write_text(simple_page("conditions-generales-de-vente", "Conditions générales de vente", "Prix, commande, paiement, droit de rétractation et règles de contenu des CV Kindayz.", CGV), encoding="utf-8")
     home_head()
-    urls = [SITE + "/"] + [f"{SITE}/{c['slug']}/" for c in CATALOGUES] + [f"{SITE}/{p['slug']}/" for p in PAGES] + [SITE + "/mentions-legales/", SITE + "/conditions-generales-de-vente/", SITE + "/confidentialite/"]
+    urls = [SITE + "/", SITE + "/creer/"] + [f"{SITE}/{c['slug']}/" for c in CATALOGUES] + [f"{SITE}/{p['slug']}/" for p in PAGES] + [SITE + "/mentions-legales/", SITE + "/conditions-generales-de-vente/", SITE + "/confidentialite/"]
     (DIST / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
         "".join(f"  <url><loc>{u}</loc><lastmod>{TODAY}</lastmod></url>\n" for u in urls) + "</urlset>\n", encoding="utf-8")
     (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /compte.html\nDisallow: /merci.html\nDisallow: /paiement-annule.html\nDisallow: /validation.html\n\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")

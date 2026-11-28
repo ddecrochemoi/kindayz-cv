@@ -1,0 +1,62 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://dqzbblsexdvgnycidbtb.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'"><script src="/guard.js"></script><script src="/promo.js" defer></script><script src="/nav.js" defer></script><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Créer un CV Kindayz : racontez un proche en quelques minutes | Kindayz</title><meta name="description" content="Écrivez le portrait d’un proche, ou le vôtre, en quelques minutes : une question à la fois, des idées pour démarrer, et un aperçu en direct."><link rel="canonical" href="https://kindayz.app/creer/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Kindayz"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="Créer un CV Kindayz"><meta property="og:description" content="Racontez un proche en quelques minutes, une question à la fois."><meta property="og:url" content="https://kindayz.app/creer/"><meta property="og:image" content="https://kindayz.app/og-kindayz.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/pages.css"><link rel="stylesheet" href="/catalogue.css"><link rel="stylesheet" href="/kindayz-auth.css"><link rel="stylesheet" href="/creer.css"></head>
+<body><header><div class="bar"><a class="logo" href="/"><span>✳</span>kindayz.</a><a class="cta" href="/compte.html">Mon espace</a></div></header>
+<main class="creer">
+<div class="progress" aria-hidden="true"><div id="bar"></div></div>
+<p class="step-count" id="count" aria-live="polite">Question 1 sur 8</p>
+<div class="creer-grid">
+<form id="cv-form" novalidate>
+
+<section class="step" data-step="1"><h1>Pour quelle rencontre ?</h1><p class="sub">Chaque portrait annonce clairement son intention.</p>
+<div class="choices two" role="radiogroup" aria-label="Type de rencontre">
+<label class="choice love"><input type="radio" name="intention" value="Rencontre amoureuse" required><span class="ico">♡</span><strong>Une rencontre amoureuse</strong><small>Un CV de l’amour</small></label>
+<label class="choice friend"><input type="radio" name="intention" value="Rencontre amicale"><span class="ico">✳</span><strong>Une rencontre amicale</strong><small>Un CV de l’amitié</small></label></div></section>
+
+<section class="step" data-step="2" hidden><h1>Qui présentez-vous ?</h1><p class="sub">Le portrait reste anonyme : on ne vous demande ni nom ni photo.</p>
+<div class="choices two" role="radiogroup" aria-label="Personne présentée">
+<label class="choice"><input type="radio" name="genre" value="Une femme" required><strong>Une femme</strong></label>
+<label class="choice"><input type="radio" name="genre" value="Un homme"><strong>Un homme</strong></label></div>
+<h2>Et vous êtes…</h2>
+<div class="chips" role="radiogroup" aria-label="Votre lien avec la personne" id="relations"></div></section>
+
+<section class="step" data-step="3" hidden><h1 data-she="Comment est-elle, vraiment ?" data-he="Comment est-il, vraiment ?">Comment est-elle, vraiment ?</h1><p class="sub">Racontez une scène plutôt qu’une liste de qualités. Deux ou trois phrases suffisent.</p>
+<div class="starters" data-for="caractere"></div>
+<textarea name="caractere" maxlength="500" required rows="6" placeholder="Son caractère, ce qu’on remarque quand on la connaît bien…"></textarea><p class="counter" data-counter="caractere">0 / 500</p></section>
+
+<section class="step" data-step="4" hidden><h1 data-she="Qu’est-ce qu’elle aime ?" data-he="Qu’est-ce qu’il aime ?">Qu’est-ce qu’elle aime ?</h1><p class="sub">Deux ou trois choses concrètes valent mieux qu’un mot vague.</p>
+<div class="starters" data-for="passions"></div>
+<textarea name="passions" maxlength="500" required rows="5" placeholder="Ses passions, ses petits plaisirs, ses habitudes…"></textarea><p class="counter" data-counter="passions">0 / 500</p></section>
+
+<section class="step" data-step="5" hidden><h1>Un souvenir à raconter ?</h1><p class="sub">Facultatif, mais c’est souvent ce qui touche le plus.</p>
+<div class="starters" data-for="souvenir"></div>
+<textarea name="souvenir" maxlength="500" rows="5" placeholder="Un moment vécu ensemble qui la résume…"></textarea><p class="counter" data-counter="souvenir">0 / 500</p></section>
+
+<section class="step" data-step="6" hidden><h1>Son petit défaut ?</h1><p class="sub">Facultatif. Un défaut attachant rend le portrait sincère, et donne un sujet de conversation.</p>
+<div class="starters fill" data-for="defaut"></div>
+<input type="text" name="defaut" maxlength="120" placeholder="Toujours en retard, incapable de choisir un restaurant…"></section>
+
+<section class="step" data-step="7" hidden><h1>Choisissez son univers</h1><p class="sub">Le décor qui accompagnera le portrait.</p>
+<div class="gabarits" id="gabarits" role="radiogroup" aria-label="Gabarit"></div></section>
+
+<section class="step" data-step="8" hidden><h1>Dernière étape</h1>
+<label class="field">Son adresse e-mail <em>(facultatif)</em><input name="courriel" type="email" placeholder="son-adresse@exemple.fr" autocomplete="off"></label>
+<p class="sub small">Si vous l’indiquez, nous lui envoyons le portrait. Si la personne le valide, on pourra lui écrire directement ; sinon les messages vous arrivent à vous. Laissez vide pour une surprise, ou si ce portrait est le vôtre.</p>
+<label class="check"><input type="checkbox" name="anonyme" required><span>Je confirme que la personne présentée et moi-même sommes majeurs, et que ce portrait ne contient aucun élément permettant d’identifier la personne (nom, photo, coordonnées, lieu précis).</span></label></section>
+
+<section class="step" data-step="9" id="result" hidden><h1>Votre CV est prêt</h1><p class="sub">Relisez-le. Il sera enregistré et publié dès que vous aurez confirmé.</p>
+<p class="notice" id="pay-notice" hidden>Mode test Stripe : aucune somme réelle n’est débitée. Utilisez la carte de test 4242 4242 4242 4242, une date future et un code à 3 chiffres quelconque.</p>
+<div class="auth-box" id="auth-box" hidden></div>
+<p class="notice" id="pay-error" hidden></p>
+<div class="actions end"><button type="button" class="ghost" id="edit-result">Modifier</button><button type="button" id="pay-btn" hidden>Payer 4,99 €</button></div>
+<p class="sub small" id="pay-terms" hidden>En publiant, vous acceptez les <a href="/conditions-generales-de-vente/" target="_blank" rel="noopener">conditions générales de vente</a>.</p></section>
+
+<p class="error" id="step-error" role="alert" hidden></p>
+<div class="actions" id="nav-actions"><button type="button" class="ghost" id="prev" hidden>← Retour</button><button type="button" id="next">Continuer</button></div>
+</form>
+
+<aside class="preview" aria-label="Aperçu de votre carte"><p class="preview-title">Aperçu en direct</p><div id="preview"></div><p class="sub small">C’est ainsi que le portrait apparaîtra dans la liste des CV.</p></aside>
+</div></main>
+<footer><nav aria-label="Autres pages"><a href="/">Accueil</a><a href="/cv-de-l-amour/">CV de l’amour</a><a href="/cv-de-l-amitie/">CV de l’amitié</a><a href="/ecrire-le-portrait-d-un-proche/">Comment écrire le portrait d’un proche</a><a href="/conditions-generales-de-vente/">Conditions de vente</a><a href="/confidentialite/">Confidentialité</a></nav>Kindayz, une marque de Becool Studio.</footer>
+<script src="/creer.js"></script><script src="/kindayz-auth.js"></script><script src="/kindayz-pay.js"></script></body></html>

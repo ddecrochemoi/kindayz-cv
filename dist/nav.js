@@ -9,7 +9,7 @@
   const ITEMS = [
     { id: 'decouvrir', label: 'Découvrir', href: base, d: 'M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14zM21 21l-4.3-4.3', on: () => onCat && location.hash !== '#favoris' },
     { id: 'favoris', label: 'Favoris', href: base + '#favoris', d: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z', on: () => onCat && location.hash === '#favoris' },
-    { id: 'creer', label: 'Créer', href: '/#creation', d: 'M12 5v14M5 12h14', main: true, on: () => path === '/' && location.hash === '#creation' },
+    { id: 'creer', label: 'Créer', href: '/creer/', d: 'M12 5v14M5 12h14', main: true, on: () => path.indexOf('/creer') === 0 },
     { id: 'messages', label: 'Messages', href: '/compte.html#messages', d: 'M4 5h16v11H9l-5 4z', on: () => onAccount && location.hash === '#messages' },
     { id: 'espace', label: 'Mon espace', href: '/compte.html', d: 'M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0', on: () => onAccount && location.hash !== '#messages' },
   ];

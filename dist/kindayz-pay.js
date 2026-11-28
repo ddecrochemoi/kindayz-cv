@@ -35,8 +35,9 @@
     let o; try { o = JSON.parse(localStorage.getItem(DRAFT) || 'null'); } catch (e) {}
     if (!o) return false;
     FIELDS.forEach((k) => {
-      if (k === 'gabarit') { form.querySelectorAll('[name=gabarit]').forEach((r) => r.checked = r.value === o[k]); return; }
-      const f = form.querySelector('[name="' + k + '"]'); if (f) f.value = o[k] || '';
+      const all = form.querySelectorAll('[name="' + k + '"]');
+      if (all.length && all[0].type === 'radio') { all.forEach((r) => r.checked = r.value === o[k]); return; }
+      if (all[0]) all[0].value = o[k] || '';
     });
     const c = form.querySelector('[name=anonyme]'); if (c) c.checked = !!o.anonyme;
     code.value = o.code_promo || '';
@@ -66,7 +67,7 @@
 
   KindayzAuth.mount(box, {
     title: 'Avant de publier : connectez-vous ou créez votre compte pour retrouver et modifier votre CV',
-    redirectTo: location.origin + '/' + (TEST ? '?test=1' : ''),
+    redirectTo: location.origin + location.pathname + (TEST ? '?test=1' : ''),
     beforeLeave: () => { saveDraft(); try { localStorage.setItem(RESUME, '1'); } catch (e) {} },
     onChange: (session) => { logged = !!session; paint(); },
   }).catch(() => { err.textContent = 'La connexion n’a pas pu être chargée. Rechargez la page.'; err.hidden = false; });

@@ -8,7 +8,7 @@
   function show() {
     if (document.querySelector('.promo-bar')) return;
     const bar = document.createElement('a');
-    bar.className = 'promo-bar'; bar.href = '/#creation';
+    bar.className = 'promo-bar'; bar.href = '/creer/';
     bar.style.cssText = 'display:block;background:#d9b796;color:#311321;text-align:center;padding:10px 16px;font:700 14px/1.4 "DM Sans",Arial,sans-serif;text-decoration:none';
     bar.textContent = 'Offre de lancement : votre premier CV publié gratuitement avec le code KINDAYZ27, jusqu’au 31 décembre. Créer mon CV →';
     document.body.prepend(bar);

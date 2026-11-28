@@ -78,7 +78,7 @@
   }
   function emptyBox(text, withCta) {
     const kids = [el('p', { textContent: text })];
-    if (withCta) kids.push(el('a', { className: 'cta', href: '/#creation', textContent: 'Créer un CV' }));
+    if (withCta) kids.push(el('a', { className: 'cta', href: '/creer/', textContent: 'Créer un CV' }));
     return el('div', { className: 'empty' }, kids);
   }
 
