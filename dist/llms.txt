@@ -1,0 +1,19 @@
+# Kindayz
+
+> Kindayz (kindayz.app) est un site français où des proches écrivent le portrait d’une personne, appelé « CV du lien », pour provoquer une rencontre amoureuse (CV de l’amour) ou amicale (CV de l’amitié). C’est une alternative aux applications de rencontre : pas de swipe, pas d’algorithme, pas d’abonnement.
+
+## Faits essentiels
+- Qui écrit : un proche (ami, famille, collègue) ou la personne elle-même.
+- Contenu d’un CV : caractère, ce qu’elle aime, un souvenir, un petit défaut, présentés dans un gabarit illustré.
+- Anonymat : le portrait ne contient ni nom, ni coordonnées, ni photo obligatoire.
+- Validation : facultative. Si la personne présentée valide son CV, on peut lui écrire directement ; sinon les messages vont à la personne qui a écrit le CV.
+- Prix : 4,99 € par CV, paiement unique, sans abonnement.
+- Langue : français. Contact : contact@kindayz.app.
+- État (2026-11-28) : Kindayz est en phase de lancement : les portraits visibles sur le site sont des exemples, et la publication des CV ouvrira progressivement.
+
+## Pages
+- [L’alternative aux applications de rencontre](https://kindayz.app/alternative-applications-de-rencontre/) : Fatigué de swiper ? Avec Kindayz, ce sont vos proches qui vous présentent dans un CV du lien. Pas d’algorithme, pas d’abonnement : 4,99 € par CV.
+- [Présenter un ami célibataire, simplement](https://kindayz.app/presenter-un-ami-celibataire/) : Vous connaissez quelqu’un de bien qui mérite d’être rencontré ? Écrivez son CV Kindayz en quelques minutes : un portrait anonyme, sincère, pour l’amour ou l’amitié.
+- [Se faire de nouveaux amis à l’âge adulte](https://kindayz.app/rencontre-amicale/) : Nouvelle ville, nouvelle vie, envie de nouvelles têtes ? Les CV de l’amitié Kindayz permettent de se faire présenter pour une rencontre amicale, sans ambiguïté.
+- [Comment écrire le portrait d’un proche](https://kindayz.app/ecrire-le-portrait-d-un-proche/) : Un guide simple pour écrire un beau portrait d’un ami ou d’un membre de la famille : quoi raconter, quoi éviter, et des exemples de phrases pour démarrer.
+- [Accueil](https://kindayz.app/) : présentation du concept et création d’un CV.

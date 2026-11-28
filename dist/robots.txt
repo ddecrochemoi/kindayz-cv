@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /compte.html
+Disallow: /merci.html
+Disallow: /paiement-annule.html
+Disallow: /validation.html
+
+Sitemap: https://kindayz.app/sitemap.xml
