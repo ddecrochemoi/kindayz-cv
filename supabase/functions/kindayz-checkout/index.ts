@@ -1,11 +1,17 @@
-// Kindayz — crée le CV en attente de paiement puis une session Stripe Checkout.
-// La clé Stripe reste côté serveur (secret KINDAYZ_STRIPE_SECRET_KEY).
+// Kindayz — publication d'un CV : soit offerte par le code de lancement, soit payée par Stripe Checkout.
+// La clé Stripe reste côté serveur (secret KINDAYZ_STRIPE_SECRET_KEY). Le mode (test ou réel) suit la clé installée.
 // Le rédacteur doit être connecté (Supabase Auth) : le CV est rattaché à son compte.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
-const PRICE_ID = "price_1UgShIGmb3FMCszJ5t9FkIoi"; // CV du lien Kindayz — 4,99 € TTC
+const TEST_PRICE = "price_1UgShIGmb3FMCszJ5t9FkIoi"; // CV du lien Kindayz — 4,99 € TTC (mode test)
+const LIVE_PRICE = ""; // prix réel Stripe : à renseigner à l'ouverture du paiement réel
 const SITE = "https://kindayz.app";
 const ALLOWED_ORIGINS = [SITE, "https://www.kindayz.app"];
+const MAIL_FROM = "contact@kindayz.app";
+
+// Offre de lancement : première publication offerte avec le code, jusqu'au 31 décembre 2026 inclus (heure de Paris).
+const PROMO_CODE = "KINDAYZ27";
+const PROMO_END = Date.parse("2026-12-31T22:59:59Z");
 
 const INTENTIONS = ["Rencontre amoureuse", "Rencontre amicale"];
 const GENRES = ["Une femme", "Un homme"];
@@ -14,7 +20,7 @@ function cors(origin: string | null) {
   const allow = origin && ALLOWED_ORIGINS.includes(origin) ? origin : SITE;
   return {
     "Access-Control-Allow-Origin": allow,
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers": "authorization, content-type",
     "Vary": "Origin",
   };
@@ -23,7 +29,7 @@ function cors(origin: string | null) {
 function json(body: unknown, status: number, origin: string | null) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { "Content-Type": "application/json", ...cors(origin) },
+    headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...cors(origin) },
   });
 }
 
@@ -41,20 +47,55 @@ function text(v: unknown, max: number, required: boolean): string | null {
   return s;
 }
 
+function hex(buf: ArrayBuffer) {
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+// E-mail de validation facultative à la personne présentée (même message que celui du webhook Stripe).
+async function sendValidationEmail(to: string, token: string): Promise<boolean> {
+  const apiKey = Deno.env.get("KINDAYZ_BREVO_API_KEY") ?? Deno.env.get("BREVO_API_KEY") ?? "";
+  if (!apiKey) return false;
+  const link = `${SITE}/validation.html?token=${token}`;
+  const explain = "Si vous le validez, vos photos et les détails ajoutés pourront être visibles, et les personnes intéressées pourront vous écrire directement. Sinon, les messages restent adressés à la personne qui a écrit le portrait.";
+  try {
+    const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: { "api-key": apiKey, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        sender: { name: "Kindayz", email: MAIL_FROM },
+        to: [{ email: to }],
+        subject: "Un proche a écrit un portrait de vous sur Kindayz",
+        textContent: `Bonjour,\n\nUn proche a écrit un portrait de vous sur Kindayz. Ce portrait est anonyme : il ne contient ni votre nom, ni photo, ni coordonnées.\n\nVous pouvez le lire ici, puis le valider ou le refuser :\n${link}\n\n${explain}\n\nCe lien est personnel, ne le transférez pas.\n\nL'équipe Kindayz`,
+        htmlContent: `<div style="font-family:Georgia,serif;color:#381c29;max-width:520px;margin:auto;padding:24px;line-height:1.6"><h1 style="font-size:22px;color:#59263b">Un proche a écrit un portrait de vous</h1><p>Ce portrait est anonyme : il ne contient ni votre nom, ni photo, ni coordonnées.</p><p>Vous pouvez le lire, puis le valider ou le refuser.</p><p><a href="${link}" style="display:inline-block;border-radius:50px;padding:14px 23px;background:#59263b;color:#fff;font-weight:700;text-decoration:none">Lire mon portrait</a></p><p>${explain}</p><p style="font-size:13px;color:#6e4d32">Ce lien est personnel, ne le transférez pas.</p></div>`,
+      }),
+    });
+    if (!res.ok) console.error("validation email failed", res.status);
+    return res.ok;
+  } catch (e) {
+    console.error("validation email error", (e as Error).message);
+    return false;
+  }
+}
+
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin");
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(origin) });
-  if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405, origin);
   if (origin && !ALLOWED_ORIGINS.includes(origin)) return json({ error: "origin_not_allowed" }, 403, origin);
 
   const stripeKey = Deno.env.get("KINDAYZ_STRIPE_SECRET_KEY") ?? "";
-  if (!stripeKey) return json({ error: "payment_not_configured" }, 503, origin);
-  // Garde-fou : tant que le parcours n'est pas validé, seules les clés de test sont acceptées.
-  if (!stripeKey.startsWith("sk_test_") && !stripeKey.startsWith("rk_test_")) {
-    return json({ error: "live_mode_disabled" }, 503, origin);
+  const liveKey = stripeKey.startsWith("sk_live_") || stripeKey.startsWith("rk_live_");
+  const testKey = stripeKey.startsWith("sk_test_") || stripeKey.startsWith("rk_test_");
+  const promoActive = Date.now() <= PROMO_END;
+
+  // État public du service : le site s'en sert pour afficher (ou non) le paiement et l'offre.
+  if (req.method === "GET") {
+    return json({ payment: liveKey && LIVE_PRICE ? "live" : testKey ? "test" : "off", promo_active: promoActive }, 200, origin);
   }
+  if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405, origin);
 
   let row: Record<string, unknown>;
+  let promo = "";
+  let wantsTest = false;
   try {
     const b = await req.json();
     const intention = text(b.intention, 60, true)!;
@@ -64,6 +105,8 @@ Deno.serve(async (req: Request) => {
     const email = text(b.courriel, 254, false);
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("e-mail invalide");
     if (b.anonyme !== true) throw new Error("confirmation d'anonymat manquante");
+    promo = (text(b.code_promo, 40, false) ?? "").toUpperCase();
+    wantsTest = b.test === true;
     row = {
       intention,
       genre,
@@ -92,6 +135,43 @@ Deno.serve(async (req: Request) => {
   const { count } = await db.from("kindayz_cv").select("id", { count: "exact", head: true }).eq("owner_id", user.id).gte("created_at", dayAgo);
   if ((count ?? 0) >= 20) return json({ error: "too_many_requests" }, 429, origin);
 
+  // ---- Offre de lancement : première publication offerte, sans passer par Stripe ----
+  if (promo) {
+    if (promo !== PROMO_CODE) return json({ error: "invalid_promo" }, 400, origin);
+    if (!promoActive) return json({ error: "promo_expired" }, 400, origin);
+    const { count: published } = await db.from("kindayz_cv").select("id", { count: "exact", head: true })
+      .eq("owner_id", user.id).eq("status", "paid").eq("livemode", true);
+    if ((published ?? 0) > 0) return json({ error: "promo_already_used" }, 409, origin);
+
+    const token = row.subject_email ? hex(crypto.getRandomValues(new Uint8Array(32)).buffer) : null;
+    const { data: free, error: freeErr } = await db.from("kindayz_cv").insert({
+      ...row,
+      status: "paid",
+      paid_at: new Date().toISOString(),
+      amount_total: 0,
+      currency: "eur",
+      livemode: true,
+      promo_code: PROMO_CODE,
+      validation_status: token ? "pending" : "not_requested",
+      validation_token: token,
+    }).select("id").single();
+    if (freeErr || !free) {
+      console.error("free insert failed", freeErr);
+      return json({ error: "storage_failed" }, 500, origin);
+    }
+    if (token && await sendValidationEmail(row.subject_email as string, token)) {
+      await db.from("kindayz_cv").update({ validation_email_sent_at: new Date().toISOString() }).eq("id", free.id);
+    }
+    return json({ url: `${SITE}/compte.html?offert=1`, free: true }, 200, origin);
+  }
+
+  // ---- Publication payante : Stripe Checkout ----
+  // Paiement réel dès que la clé réelle et le prix réel sont en place ; sinon mode test, sur demande explicite.
+  let priceId = "";
+  if (liveKey && LIVE_PRICE) priceId = LIVE_PRICE;
+  else if (testKey && wantsTest) priceId = TEST_PRICE;
+  if (!priceId) return json({ error: "payment_not_available" }, 503, origin);
+
   const { data: cv, error: insErr } = await db.from("kindayz_cv").insert(row).select("id").single();
   if (insErr || !cv) {
     console.error("insert failed", insErr);
@@ -101,7 +181,7 @@ Deno.serve(async (req: Request) => {
   const params = new URLSearchParams();
   params.set("mode", "payment");
   params.set("locale", "fr");
-  params.set("line_items[0][price]", PRICE_ID);
+  params.set("line_items[0][price]", priceId);
   params.set("line_items[0][quantity]", "1");
   params.set("client_reference_id", cv.id);
   params.set("metadata[cv_id]", cv.id);
@@ -124,9 +204,6 @@ Deno.serve(async (req: Request) => {
     console.error("stripe session failed", res.status, session?.error?.message);
     await db.from("kindayz_cv").update({ status: "payment_failed" }).eq("id", cv.id);
     return json({ error: "checkout_failed" }, 502, origin);
-  }
-  if (session.livemode) {
-    return json({ error: "live_mode_disabled" }, 503, origin);
   }
 
   await db.from("kindayz_cv").update({ stripe_session_id: session.id, livemode: session.livemode }).eq("id", cv.id);

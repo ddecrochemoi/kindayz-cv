@@ -84,7 +84,7 @@
     deck.replaceChildren(); const q = queue(); current = q[0] || null; currentCard = null;
     $('#b-pass').disabled = $('#b-keep').disabled = $('#b-read').disabled = !current;
     if (!current) {
-      deck.append(emptyBox(all.length ? 'Vous avez parcouru tous les portraits correspondant à vos filtres.' : (KIND === 'amitie' ? 'Les premiers CV de l’amitié arrivent bientôt. Et si vous écriviez le premier ?' : 'Aucun portrait pour le moment.'), true));
+      deck.append(emptyBox(all.length ? 'Vous avez parcouru tous les portraits correspondant à vos filtres.' : (KIND === 'amitie' ? 'Les premiers CV de l’amitié arrivent. Et si vous publiiez le premier ? C’est offert avec le code KINDAYZ27 jusqu’au 31 décembre.' : 'Les premiers CV de l’amour arrivent. Et si vous publiiez le premier ? C’est offert avec le code KINDAYZ27 jusqu’au 31 décembre.'), true));
       const again = el('button', { className: 'pill', type: 'button', textContent: 'Revoir les portraits passés' });
       again.addEventListener('click', () => { seen = new Set(); save(SEEN_KEY, seen); renderDeck(); });
       if (all.length && seen.size) deck.firstChild.append(again);
@@ -108,7 +108,7 @@
     const f = filtered(); const real = all.filter((p) => !p.demo).length;
     info.textContent = f.length + ' portrait(s)' + (all.some((p) => p.demo) ? (real ? ' · dont des exemples fictifs signalés « exemple »' : ' · portraits d’exemple, fictifs') : '') + (TEST ? ' · mode test' : '');
     if (view === 'swipe') renderDeck();
-    if (view === 'list') { grid.replaceChildren(); f.length ? f.forEach((p) => grid.append(gridCard(p))) : grid.append(emptyBox(all.length ? 'Aucun portrait ne correspond à votre recherche.' : (KIND === 'amitie' ? 'Les premiers CV de l’amitié arrivent bientôt. Et si vous écriviez le premier ?' : 'Aucun portrait pour le moment.'), true)); }
+    if (view === 'list') { grid.replaceChildren(); f.length ? f.forEach((p) => grid.append(gridCard(p))) : grid.append(emptyBox(all.length ? 'Aucun portrait ne correspond à votre recherche.' : (KIND === 'amitie' ? 'Les premiers CV de l’amitié arrivent. Et si vous publiiez le premier ? C’est offert avec le code KINDAYZ27 jusqu’au 31 décembre.' : 'Les premiers CV de l’amour arrivent. Et si vous publiiez le premier ? C’est offert avec le code KINDAYZ27 jusqu’au 31 décembre.'), true)); }
     if (view === 'favs') { favGrid.replaceChildren(); const l = all.filter((p) => favs.has(p.id)); l.length ? l.forEach((p) => favGrid.append(gridCard(p))) : favGrid.append(emptyBox('Vous n’avez pas encore de favori. Faites glisser un portrait vers la droite ou touchez ♡ pour le garder ici.', false)); }
     counts();
   }

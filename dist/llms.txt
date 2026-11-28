@@ -8,9 +8,10 @@
 - Anonymat : le portrait ne contient ni nom, ni coordonnées, ni photo obligatoire.
 - Validation : facultative. Si la personne présentée valide son CV, on peut lui écrire directement ; sinon les messages vont à la personne qui a écrit le CV.
 - Prix : 4,99 € par CV, paiement unique, sans abonnement.
+- Offre de lancement : première publication gratuite avec le code KINDAYZ27, jusqu’au 31 décembre 2026, une par compte.
 - Langue : français. Service réservé aux personnes majeures (18 ans et plus).
 - Éditeur : Becool Studio (SAS, Paris), dont Kindayz est une marque. Contact : contact@kindayz.app.
-- État (2026-11-28) : Kindayz est en phase de lancement : les portraits visibles sur le site sont des exemples, et la publication des CV ouvrira progressivement.
+- État (2026-11-28) : Kindayz vient d’ouvrir : les premiers CV sont en cours de publication.
 
 ## Pages
 - [Les CV de l’amour](https://kindayz.app/cv-de-l-amour/) : consulter les portraits pour une rencontre amoureuse.

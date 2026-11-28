@@ -8,11 +8,12 @@ DIST = pathlib.Path(__file__).resolve().parent.parent / "dist"
 API = "https://dqzbblsexdvgnycidbtb.supabase.co"
 META_RE = re.compile(r'<meta http-equiv="Content-Security-Policy"[^>]*>')
 GUARD = '<script src="/guard.js"></script>'
+PROMO = '<script src="/promo.js" defer></script>'
 SCRIPT_RE = re.compile(r"<script(?P<attrs>[^>]*)>(?P<body>.*?)</script>", re.S)
 
 def process(path):
     s = path.read_text(encoding="utf-8")
-    s = META_RE.sub("", s).replace(GUARD, "")
+    s = META_RE.sub("", s).replace(GUARD, "").replace(PROMO, "")
     hashes = []
     for m in SCRIPT_RE.finditer(s):
         attrs, body = m.group("attrs"), m.group("body")
@@ -28,7 +29,8 @@ def process(path):
         f"connect-src 'self' {API}",
         "object-src 'none'", "base-uri 'self'", "form-action 'self'",
     ])
-    meta = f'<meta http-equiv="Content-Security-Policy" content="{csp}">' + GUARD
+    promo = "" if path.name in ("validation.html", "merci.html", "paiement-annule.html") else PROMO
+    meta = f'<meta http-equiv="Content-Security-Policy" content="{csp}">' + GUARD + promo
     s2, n = re.subn(r'(<meta charset="utf-8">)', lambda m: m.group(1) + meta, s, count=1)
     assert n == 1, path
     path.write_text(s2, encoding="utf-8")

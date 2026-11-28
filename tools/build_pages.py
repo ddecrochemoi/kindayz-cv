@@ -7,8 +7,7 @@ SITE = "https://kindayz.app"
 DIST = pathlib.Path(__file__).resolve().parent.parent / "dist"
 TODAY = datetime.date.today().isoformat()
 OG = SITE + "/og-kindayz.png"
-LAUNCH = ("Kindayz est en phase de lancement : les portraits visibles sur le site sont des exemples, "
-          "et la publication des CV ouvrira progressivement.")
+LAUNCH = "Kindayz vient d’ouvrir : les premiers CV sont en cours de publication."
 
 PAGES = [
   {
@@ -301,6 +300,9 @@ CGV = [
   ("4. Prix", [
     "Le prix d’un CV Kindayz est de <strong>4,99 € toutes taxes comprises</strong>. Il s’agit d’un paiement unique par CV, sans abonnement ni reconduction. Le prix applicable est celui affiché au moment de la commande.",
   ]),
+  ("4 bis. Offre de lancement", [
+    "Jusqu’au 31 décembre 2026 inclus, le code <strong>KINDAYZ27</strong> permet de publier gratuitement un premier CV. L’offre est limitée à une publication par compte et ne s’applique pas aux CV suivants, facturés au prix normal. Elle n’est ni échangeable ni remboursable.",
+  ]),
   ("5. Commande et paiement", [
     "Vous rédigez le portrait, vérifiez le récapitulatif, vous connectez à votre compte puis réglez en ligne. Le paiement est traité par notre prestataire Stripe ; Becool Studio n’a jamais accès à vos données de carte bancaire.",
     "La commande est définitive lorsque le paiement est confirmé. Une confirmation s’affiche alors dans votre espace.",
@@ -359,7 +361,7 @@ CATALOGUES = [
 
 def catalogue_page(c):
     url = f"{SITE}/{c['slug']}/"
-    demo = '<script src="/profiles.js"></script>' if c["kind"] == "amour" else ""
+    demo = ""  # les pages de consultation ne montrent que de vrais CV (les exemples fictifs restent sur l'accueil)
     return f"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(c['title'])} | Kindayz</title><meta name="description" content="{e(c['desc'])}"><link rel="canonical" href="{url}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Kindayz"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="{e(c['title'])}"><meta property="og:description" content="{e(c['desc'])}"><meta property="og:url" content="{url}"><meta property="og:image" content="{OG}"><meta name="twitter:card" content="summary_large_image">
@@ -437,6 +439,7 @@ def main():
       "- Anonymat : le portrait ne contient ni nom, ni coordonnées, ni photo obligatoire.",
       "- Validation : facultative. Si la personne présentée valide son CV, on peut lui écrire directement ; sinon les messages vont à la personne qui a écrit le CV.",
       "- Prix : 4,99 € par CV, paiement unique, sans abonnement.",
+      "- Offre de lancement : première publication gratuite avec le code KINDAYZ27, jusqu’au 31 décembre 2026, une par compte.",
       "- Langue : français. Service réservé aux personnes majeures (18 ans et plus).",
       "- Éditeur : Becool Studio (SAS, Paris), dont Kindayz est une marque. Contact : contact@kindayz.app.",
       f"- État ({TODAY}) : {LAUNCH}", "",
