@@ -50,7 +50,7 @@
     if (watch) watch.observe(box); else setTimeout(() => fit(box), 0);
     return box;
   }
-  // L'affiche en image (PNG), texte et QR code compris, pour la partager hors du site.
+  // L'affiche en image (JPEG, légère à envoyer), texte et QR code compris, pour la partager hors du site.
   async function image(file, fields, url) {
     const def = Z[file]; if (!def) return null;
     const img = new Image(); img.src = '/templates/' + file + '.webp'; await img.decode();
@@ -72,7 +72,7 @@
     });
     const spot = QR[file], code = url && spot ? qrCanvas(url, 520) : null;
     if (code) { const s = spot[2] / 100 * W; g.drawImage(code, spot[0] / 100 * W, spot[1] / 100 * H, s, s); }
-    return new Promise((done) => c.toBlob(done, 'image/png'));
+    return new Promise((done) => c.toBlob(done, 'image/jpeg', 0.9));
   }
   window.KindayzGabarits = { poster: poster, image: image, has: (file) => !!Z[file], fit: fit };
 })();
