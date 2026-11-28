@@ -9,7 +9,7 @@
   const LABEL = 'Payer 4,99 € (test)';
   let logged = false;
 
-  btn.hidden = false; note.hidden = false; box.hidden = false; if (demo) demo.hidden = true;
+  btn.hidden = false; note.hidden = false; box.hidden = false; const terms = document.querySelector('#pay-terms'); if (terms) terms.hidden = false; if (demo) demo.hidden = true;
   btn.disabled = true;
 
   function values() {

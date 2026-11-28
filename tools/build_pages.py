@@ -168,7 +168,7 @@ def plain(t): return re.sub(r"<[^>]+>", "", t)
 
 def footer_links(current=None):
     links = [("/", "Accueil")] + [(f"/{p['slug']}/", p["h1"]) for p in PAGES if p["slug"] != current]
-    links += [("/mentions-legales/", "Mentions légales"), ("/confidentialite/", "Confidentialité")]
+    links += [("/mentions-legales/", "Mentions légales"), ("/conditions-generales-de-vente/", "Conditions de vente"), ("/confidentialite/", "Confidentialité")]
     return "".join(f'<a href="{u}">{e(t)}</a>' for u, t in links)
 
 def page(p):
@@ -286,6 +286,54 @@ LEGAL = [
   ]),
 ]
 
+CGV = [
+  ("1. Vendeur", [
+    "Le service Kindayz est proposé par <strong>Becool Studio</strong>, SAS au capital de 30 000 €, 16 rue du Faubourg Saint-Denis, 75010 Paris, SIREN 494 503 550, dont Kindayz est une marque. Contact : <a href=\"mailto:contact@kindayz.app\">contact@kindayz.app</a>.",
+  ]),
+  ("2. Objet", [
+    "Les présentes conditions s’appliquent à toute commande d’un « CV Kindayz » passée sur le site kindayz.app. Un CV Kindayz est le portrait d’une personne, écrit par un proche ou par elle-même, en vue d’une rencontre amoureuse ou amicale.",
+    "Kindayz met un outil à disposition : il ne garantit ni mise en relation, ni rencontre, ni résultat.",
+  ]),
+  ("3. Conditions d’accès", [
+    "Le service est réservé aux personnes majeures. En commandant, vous déclarez avoir 18 ans ou plus et confirmez que la personne présentée est majeure.",
+    "La commande nécessite un compte Kindayz, créé avec une adresse e-mail ou un compte Google.",
+  ]),
+  ("4. Prix", [
+    "Le prix d’un CV Kindayz est de <strong>4,99 € toutes taxes comprises</strong>. Il s’agit d’un paiement unique par CV, sans abonnement ni reconduction. Le prix applicable est celui affiché au moment de la commande.",
+  ]),
+  ("5. Commande et paiement", [
+    "Vous rédigez le portrait, vérifiez le récapitulatif, vous connectez à votre compte puis réglez en ligne. Le paiement est traité par notre prestataire Stripe ; Becool Studio n’a jamais accès à vos données de carte bancaire.",
+    "La commande est définitive lorsque le paiement est confirmé. Une confirmation s’affiche alors dans votre espace.",
+  ]),
+  ("6. Fourniture du service", [
+    "Dès la confirmation du paiement, le CV est enregistré dans votre espace personnel, où vous pouvez le consulter et en modifier le texte.",
+    "Si vous avez indiqué l’adresse e-mail de la personne présentée, un message lui est envoyé pour lui proposer de valider le portrait. Cette validation est facultative.",
+  ]),
+  ("7. Droit de rétractation", [
+    "Conformément au Code de la consommation, vous disposez d’un délai de <strong>14 jours</strong> à compter de la commande pour vous rétracter, sans avoir à donner de motif.",
+    "Pour l’exercer, écrivez à <a href=\"mailto:contact@kindayz.app\">contact@kindayz.app</a> en indiquant l’adresse e-mail de votre compte et le CV concerné. Le CV est alors supprimé et vous êtes remboursé du prix payé, par le même moyen de paiement, au plus tard 14 jours après votre demande.",
+  ]),
+  ("8. Vos engagements sur le contenu", [
+    "Vous êtes responsable du portrait que vous rédigez. Vous vous engagez à ce qu’il ne contienne <strong>aucun élément permettant d’identifier la personne présentée</strong> (nom, photo, coordonnées, employeur, lieu précis), ni propos injurieux, diffamatoires, discriminatoires ou contraires à la loi.",
+    "Becool Studio peut modifier, suspendre ou supprimer un CV qui ne respecte pas ces règles, ou à la demande de la personne qu’il concerne. Si la suppression résulte d’un manquement de votre part, elle ne donne pas lieu à remboursement.",
+  ]),
+  ("9. Garanties légales", [
+    "Vous bénéficiez de la garantie légale de conformité applicable aux contenus et services numériques. En cas de dysfonctionnement du service, écrivez à <a href=\"mailto:contact@kindayz.app\">contact@kindayz.app</a> : nous corrigerons le problème ou, à défaut, vous rembourserons.",
+  ]),
+  ("10. Responsabilité", [
+    "Becool Studio s’engage à fournir le service avec soin, mais ne peut être tenue responsable des contenus rédigés par les utilisateurs, des échanges ou rencontres qui en résultent, ni des interruptions dues à ses prestataires techniques ou à un cas de force majeure.",
+  ]),
+  ("11. Données personnelles", [
+    "Le traitement de vos données est décrit dans les <a href=\"/confidentialite/\">règles de confidentialité</a>.",
+  ]),
+  ("12. Réclamations et médiation", [
+    "Pour toute réclamation, écrivez d’abord à <a href=\"mailto:contact@kindayz.app\">contact@kindayz.app</a>. Si aucune solution n’est trouvée, vous pouvez recourir gratuitement à un médiateur de la consommation, dont les coordonnées vous seront communiquées sur simple demande.",
+  ]),
+  ("13. Droit applicable", [
+    "Les présentes conditions sont soumises au droit français. En cas de litige, et à défaut d’accord amiable, les tribunaux français sont compétents, dans le respect des règles protectrices du consommateur.",
+  ]),
+]
+
 def simple_page(slug, title, desc, sections):
     url = f"{SITE}/{slug}/"
     body = "".join(f"<h2>{e(t)}</h2>" + "".join(f"<p>{para}</p>" for para in paras) for t, paras in sections)
@@ -318,7 +366,7 @@ def home_head():
     # Remplace tout ce qui se trouve entre le viewport et <style> (titre, description, anciennes balises).
     new, n = re.subn(r'(<meta name="viewport"[^>]*>).*?(<style>)', lambda m: m.group(1) + head + m.group(2), idx, count=1, flags=re.S)
     assert n == 1
-    links = '<span class="foot-links">' + "".join(f'<a href="/{p["slug"]}/">{e(p["h1"])}</a>' for p in PAGES) + '<a href="/mentions-legales/">Mentions légales</a><a href="/confidentialite/">Confidentialité</a></span>'
+    links = '<span class="foot-links">' + "".join(f'<a href="/{p["slug"]}/">{e(p["h1"])}</a>' for p in PAGES) + '<a href="/mentions-legales/">Mentions légales</a><a href="/conditions-generales-de-vente/">Conditions de vente</a><a href="/confidentialite/">Confidentialité</a></span>'
     new = re.sub(r'<span class="foot-links">.*?</span>', "", new, flags=re.S)
     assert new.count("<footer>") == 1
     new = new.replace("<footer>", "<footer>" + links, 1)
@@ -335,8 +383,10 @@ def main():
     (DIST / "confidentialite" / "index.html").write_text(privacy_page(), encoding="utf-8")
     (DIST / "mentions-legales").mkdir(exist_ok=True)
     (DIST / "mentions-legales" / "index.html").write_text(simple_page("mentions-legales", "Mentions légales", "Qui édite et héberge le site kindayz.app, et comment nous contacter.", LEGAL), encoding="utf-8")
+    (DIST / "conditions-generales-de-vente").mkdir(exist_ok=True)
+    (DIST / "conditions-generales-de-vente" / "index.html").write_text(simple_page("conditions-generales-de-vente", "Conditions générales de vente", "Prix, commande, paiement, droit de rétractation et règles de contenu des CV Kindayz.", CGV), encoding="utf-8")
     home_head()
-    urls = [SITE + "/"] + [f"{SITE}/{p['slug']}/" for p in PAGES] + [SITE + "/mentions-legales/", SITE + "/confidentialite/"]
+    urls = [SITE + "/"] + [f"{SITE}/{p['slug']}/" for p in PAGES] + [SITE + "/mentions-legales/", SITE + "/conditions-generales-de-vente/", SITE + "/confidentialite/"]
     (DIST / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
         "".join(f"  <url><loc>{u}</loc><lastmod>{TODAY}</lastmod></url>\n" for u in urls) + "</urlset>\n", encoding="utf-8")
     (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /compte.html\nDisallow: /merci.html\nDisallow: /paiement-annule.html\nDisallow: /validation.html\n\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
