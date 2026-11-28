@@ -4,7 +4,6 @@
   const KIND = root.dataset.kind;                      // "amour" | "amitie"
   const TEST = new URLSearchParams(location.search).get('test') === '1';
   const API = 'https://dqzbblsexdvgnycidbtb.supabase.co/functions/v1/kindayz-public';
-  const CHAT = 'https://kindayz-conversations.nassimo.chatgpt.site/';
   const FAV_KEY = 'kindayz_favoris_' + KIND, SEEN_KEY = 'kindayz_vus_' + KIND;
   const $ = (s) => root.querySelector(s);
   const el = (tag, props, kids) => { const e = Object.assign(document.createElement(tag), props || {}); (kids || []).forEach((k) => e.append(k)); return e; };
@@ -27,10 +26,9 @@
   function title(p) { return p.gender === 'f' ? 'Un portrait raconté par ses proches' : 'Une histoire racontée par ses proches'; }
   function label(p) { return (KIND === 'amour' ? '♡ CV de l’amour' : '✳ CV de l’amitié') + (p.demo ? ' · exemple' : ''); }
   function chatLink(p) {
-    const a = el('a', { className: 'primary', textContent: p.validated ? 'Lui écrire' : 'Écrire à son proche', target: '_blank', rel: 'noopener' });
-    if (p.demo) { a.href = CHAT; a.title = 'Portrait d’exemple : ce lien ouvre la page de conversation Kindayz.'; }
-    else a.href = CHAT + '?cv=' + encodeURIComponent(p.id.slice(3));
-    return a;
+    // Les messages arrivent dans l'espace du proche qui a écrit le CV (messagerie Kindayz).
+    if (p.demo) { const s = el('button', { type: 'button', textContent: 'Portrait d’exemple', disabled: true }); s.title = 'Ce portrait est un exemple fictif : on ne peut pas lui écrire.'; s.style.opacity = '.5'; return s; }
+    return el('a', { className: 'primary', textContent: 'Écrire à son proche', href: '/compte.html?ecrire=' + encodeURIComponent(p.id.slice(3)) });
   }
   function filtered() {
     const q = search.value.trim().toLocaleLowerCase('fr');

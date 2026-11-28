@@ -1,14 +1,14 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Kindayz — Mon espace</title>
 <link rel="stylesheet" href="/kindayz-auth.css">
-<style>[hidden]{display:none!important}body{margin:0;min-height:100vh;background:#faf5f0;color:#381c29;font-family:Georgia,serif}header{display:flex;justify-content:space-between;align-items:center;max-width:760px;margin:0 auto;padding:22px 24px}header a{color:#59263b;font-weight:700;text-decoration:none;font-size:22px}main{max-width:760px;margin:0 auto;padding:0 24px 60px}h1{font-size:30px;margin:10px 0 6px;color:#59263b}h2{font-size:19px;margin:0 0 4px;color:#59263b}p{line-height:1.6;margin:0 0 12px}.card{background:#fff;border-radius:20px;padding:24px;margin:18px 0}.notice{background:#fff1da;border-radius:12px;padding:13px 16px;color:#6e4d32;font-size:14px}.ok{background:#e7f3ea;color:#24552f}.tags{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}.tag{font:700 12px/1 Arial,sans-serif;padding:7px 10px;border-radius:50px;background:#f1e6e4;color:#59263b}.tag.good{background:#e7f3ea;color:#24552f}.tag.warn{background:#fff1da;color:#6e4d32}dl{margin:0}dt{font:700 12px/1.4 Arial,sans-serif;color:#a0506a;margin-top:12px}dd{margin:3px 0 0;line-height:1.5;overflow-wrap:anywhere}label{display:block;font:700 12px/1.4 Arial,sans-serif;color:#a0506a;margin-top:12px}textarea,input[type=text]{width:100%;box-sizing:border-box;margin-top:4px;padding:11px 13px;border:1px solid #d9c3c6;border-radius:12px;font:15px/1.5 Georgia,serif;color:#381c29}textarea{min-height:84px;resize:vertical}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.btn{cursor:pointer;border:0;border-radius:50px;padding:12px 20px;background:#59263b;color:#fff;font:700 14px Georgia,serif;text-decoration:none;display:inline-block}.btn.ghost{background:#fff;color:#59263b;border:1px solid #59263b}.btn:disabled{opacity:.5;cursor:default}.muted{color:#8b6b72;font-size:14px}</style></head>
+<style>[hidden]{display:none!important}body{margin:0;min-height:100vh;background:#faf5f0;color:#381c29;font-family:Georgia,serif}header{display:flex;justify-content:space-between;align-items:center;max-width:760px;margin:0 auto;padding:22px 24px}header a{color:#59263b;font-weight:700;text-decoration:none;font-size:22px}main{max-width:760px;margin:0 auto;padding:0 24px 60px}h1{font-size:30px;margin:10px 0 6px;color:#59263b}h2{font-size:19px;margin:0 0 4px;color:#59263b}p{line-height:1.6;margin:0 0 12px}.card{background:#fff;border-radius:20px;padding:24px;margin:18px 0}.notice{background:#fff1da;border-radius:12px;padding:13px 16px;color:#6e4d32;font-size:14px}.ok{background:#e7f3ea;color:#24552f}.tags{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}.tag{font:700 12px/1 Arial,sans-serif;padding:7px 10px;border-radius:50px;background:#f1e6e4;color:#59263b}.tag.good{background:#e7f3ea;color:#24552f}.tag.warn{background:#fff1da;color:#6e4d32}dl{margin:0}dt{font:700 12px/1.4 Arial,sans-serif;color:#a0506a;margin-top:12px}dd{margin:3px 0 0;line-height:1.5;overflow-wrap:anywhere}label{display:block;font:700 12px/1.4 Arial,sans-serif;color:#a0506a;margin-top:12px}textarea,input[type=text]{width:100%;box-sizing:border-box;margin-top:4px;padding:11px 13px;border:1px solid #d9c3c6;border-radius:12px;font:15px/1.5 Georgia,serif;color:#381c29}textarea{min-height:84px;resize:vertical}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.btn{cursor:pointer;border:0;border-radius:50px;padding:12px 20px;background:#59263b;color:#fff;font:700 14px Georgia,serif;text-decoration:none;display:inline-block}.btn.ghost{background:#fff;color:#59263b;border:1px solid #59263b}.btn:disabled{opacity:.5;cursor:default}.muted{color:#8b6b72;font-size:14px}h3{font:400 20px Georgia,serif;color:#59263b;margin:0 0 6px}.msg-row{display:flex;flex-direction:column;gap:3px;width:100%;text-align:left;cursor:pointer;background:#fdf8f6;border:1px solid #ead9da;border-radius:14px;padding:14px 16px;margin:8px 0;font:15px Georgia,serif;color:#381c29}.msg-row.unread{border-color:#59263b;background:#fff}.msg-head{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.msg-feed{max-height:380px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:6px 2px;margin-bottom:10px}.bubble{max-width:82%;padding:10px 14px;border-radius:16px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.bubble small{display:block;font:11px Arial,sans-serif;opacity:.65;margin-top:4px}.bubble.me{align-self:flex-end;background:#59263b;color:#fff}.bubble.them{align-self:flex-start;background:#f1e6e4}</style></head>
 <body><header><a href="/">kindayz.</a></header>
 <main><h1>Mon espace</h1><p class="muted">Retrouvez vos CV, modifiez-les et suivez leur validation.</p>
 <p class="notice" id="pay" hidden></p>
 <div class="auth-box" id="auth-box"></div>
 <div id="list"></div>
-<div class="card" id="messages" hidden><h2>Messages</h2><p class="muted">Les messages des personnes intéressées par vos CV apparaîtront ici. Cette partie n’est pas encore disponible.</p></div>
+<div class="card" id="messages" hidden><h2>Messages</h2><div id="msg-root"></div></div>
 </main>
-<script src="/kindayz-auth.js"></script>
+<script src="/kindayz-auth.js"></script><script src="/kindayz-messages.js"></script>
 <script>
 (function(){
   const $=s=>document.querySelector(s);
@@ -65,7 +65,7 @@
       if(!j.cvs.length){list.append(el('div',{className:'card'},[el('p',{textContent:'Vous n’avez pas encore de CV.'}),el('a',{className:'btn',href:'/?test=1#creation',textContent:'Créer un CV'})]));}
       if(j.cvs.length)list.append(el('div',{className:'actions'},[el('a',{className:'btn',href:'/?test=1#creation',textContent:'Créer un CV pour une autre personne'})]));
       j.cvs.forEach(cv=>list.append(card(cv)));
-      $('#messages').hidden=false;
+      $('#messages').hidden=false;KindayzMessages.mount($('#msg-root'));
     }catch(e){list.replaceChildren(el('p',{className:'notice',textContent:'Vos CV n’ont pas pu être chargés ('+e.message+'). Rechargez la page.'}))}
   }
   // Retour du paiement : on attend la confirmation serveur avant d'afficher « payé ».
@@ -83,8 +83,8 @@
   }
   const sid=new URLSearchParams(location.search).get('session_id');
   let logged=false,paid=sid?watchPayment(sid):Promise.resolve();
-  KindayzAuth.mount($('#auth-box'),{title:'Connectez-vous pour accéder à votre espace',redirectTo:location.origin+'/compte.html',
-    onChange:async s=>{const was=logged;logged=!!s;if(logged&&!was){await paid;load()}if(!logged){list.replaceChildren();$('#messages').hidden=true}}
+  KindayzAuth.mount($('#auth-box'),{title:new URLSearchParams(location.search).get('ecrire')?'Connectez-vous ou créez votre compte pour écrire':'Connectez-vous pour accéder à votre espace',redirectTo:location.origin+'/compte.html'+(new URLSearchParams(location.search).get('ecrire')?'?ecrire='+encodeURIComponent(new URLSearchParams(location.search).get('ecrire')):''),
+    onChange:async s=>{const was=logged;logged=!!s;if(logged&&!was){await paid;load()}if(!logged){list.replaceChildren();$('#messages').hidden=true;KindayzMessages.unmount()}}
   }).catch(()=>{list.replaceChildren(el('p',{className:'notice',textContent:'La connexion n’a pas pu être chargée. Rechargez la page.'}))});
 })();
 </script></body></html>
