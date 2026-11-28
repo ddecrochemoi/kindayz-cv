@@ -10,7 +10,9 @@
   const load = (k) => { try { return new Set(JSON.parse(localStorage.getItem(k) || '[]')); } catch (e) { return new Set(); } };
   const save = (k, set) => { try { localStorage.setItem(k, JSON.stringify([...set])); } catch (e) {} };
 
-  let all = [], favs = load(FAV_KEY), seen = load(SEEN_KEY), view = 'swipe';
+  // Téléphone : on fait défiler les portraits un par un (swipe). Ordinateur : on les voit tous en grille.
+  const PHONE = window.matchMedia('(max-width: 760px)').matches;
+  let all = [], favs = load(FAV_KEY), seen = load(SEEN_KEY), view = PHONE ? 'swipe' : 'list';
   const search = $('#f-search'), gender = $('#f-gender'), info = $('#cat-info');
   const deck = $('#deck'), grid = $('#grid'), favGrid = $('#favs');
 

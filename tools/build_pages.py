@@ -445,6 +445,8 @@ def main():
       f"- [Les CV de l’amitié]({SITE}/cv-de-l-amitie/) : consulter les portraits pour une rencontre amicale."] + [f"- [{p['h1']}]({SITE}/{p['slug']}/) : {p['desc']}" for p in PAGES] + [f"- [Accueil]({SITE}/) : présentation du concept et création d’un CV.", ""]
     (DIST / "llms.txt").write_text("\n".join(llms), encoding="utf-8")
     print("pages:", len(PAGES), "| urls:", len(urls))
+    import subprocess, sys
+    subprocess.run([sys.executable, str(pathlib.Path(__file__).with_name("add_csp.py"))], check=True, stdout=subprocess.DEVNULL)
 
 if __name__ == "__main__":
     main()

@@ -87,6 +87,11 @@ Deno.serve(async (req: Request) => {
   if (!user) return json({ error: "auth_required" }, 401, origin);
   row.owner_id = user.id;
 
+  // Anti-abus : au plus 20 CV créés par compte sur 24 heures (payés ou non).
+  const dayAgo = new Date(Date.now() - 86400000).toISOString();
+  const { count } = await db.from("kindayz_cv").select("id", { count: "exact", head: true }).eq("owner_id", user.id).gte("created_at", dayAgo);
+  if ((count ?? 0) >= 20) return json({ error: "too_many_requests" }, 429, origin);
+
   const { data: cv, error: insErr } = await db.from("kindayz_cv").insert(row).select("id").single();
   if (insErr || !cv) {
     console.error("insert failed", insErr);
