@@ -12,7 +12,7 @@
     try{
       const r=await fetch(API+'?session_id='+encodeURIComponent(id),{cache:'no-store'});
       const j=await r.json();
-      if(j.status==='paid'){show('Paiement confirmé','Merci ! Votre portrait est bien enregistré. La personne présentée devra le valider avant toute publication.');test.hidden=!j.test;return}
+      if(j.status==='paid'){show('Paiement confirmé','Merci ! Votre portrait est bien enregistré. Si vous avez indiqué l’adresse de la personne présentée, elle pourra le valider pour rendre ses photos visibles et recevoir les messages directement.');test.hidden=!j.test;return}
       if(j.status==='payment_failed'||j.status==='expired'){show('Paiement non abouti','Le paiement n’a pas été validé et rien n’a été débité. Vous pouvez recommencer depuis le formulaire.');return}
       if(j.status==='unknown'){show('Paiement introuvable','Nous ne retrouvons pas ce paiement. Rien n’est confirmé de notre côté.');return}
     }catch(e){}

@@ -59,9 +59,10 @@ Deno.serve(async (req: Request) => {
     const intention = text(b.intention, 60, true)!;
     const genre = text(b.genre, 60, true)!;
     if (!INTENTIONS.includes(intention) || !GENRES.includes(genre)) throw new Error("valeur invalide");
-    const email = text(b.courriel, 254, true)!;
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("e-mail invalide");
-    if (b.informe !== true) throw new Error("consentement manquant");
+    // E-mail facultatif : seulement si le rédacteur veut proposer la validation à la personne.
+    const email = text(b.courriel, 254, false);
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("e-mail invalide");
+    if (b.anonyme !== true) throw new Error("confirmation d'anonymat manquante");
     row = {
       intention,
       genre,
@@ -72,7 +73,7 @@ Deno.serve(async (req: Request) => {
       defaut: text(b.defaut, 120, false),
       gabarit: text(b.gabarit, 60, true),
       subject_email: email,
-      informed: true,
+      no_identifying_details: true,
     };
   } catch (e) {
     return json({ error: "invalid_input", detail: (e as Error).message }, 400, origin);
