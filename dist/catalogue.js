@@ -92,7 +92,7 @@
     paint(); return b;
   }
   // L'affiche du gabarit, avec le texte du CV écrit dedans (rien si le CV n'a pas de gabarit illustré).
-  function poster(p) { return p.art && p.fields && window.KindayzGabarits ? KindayzGabarits.poster(p.art, p.fields, null, p.url) : null; }
+  function poster(p) { return p.art && p.fields && window.KindayzGabarits ? KindayzGabarits.poster(p.art, p.fields, null, p.url, KIND) : null; }
   // « C., Brest · Présenté par son ami » : l'initiale (ou le prénom si la personne l'a décidé) et la ville.
   function who(p) {
     const id = [p.name, p.city].filter(Boolean).join(', ');
