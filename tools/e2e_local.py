@@ -1,0 +1,216 @@
+#!/usr/bin/env python3
+"""Tests de bout en bout de Kindayz contre la pile Supabase LOCALE (jamais la production).
+
+Prérequis : `supabase start` puis les fonctions servies en local (voir tools/README-tests.md).
+Usage : python3 tools/e2e_local.py
+Les comptes créés sont des comptes de test jetables, dans la base locale uniquement.
+"""
+import hashlib, hmac, json, secrets, subprocess, sys, time, urllib.error, urllib.request
+
+def status_env():
+    out = subprocess.run(["supabase", "status", "-o", "env"], capture_output=True, text=True, cwd=ROOT).stdout
+    env = {}
+    for line in out.splitlines():
+        if "=" in line:
+            k, v = line.split("=", 1)
+            env[k.strip()] = v.strip().strip('"')
+    return env
+
+import pathlib
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+ENV = status_env()
+API = ENV.get("API_URL", "http://127.0.0.1:54321")
+ANON = ENV.get("ANON_KEY") or ENV.get("PUBLISHABLE_KEY")
+SERVICE = ENV.get("SERVICE_ROLE_KEY") or ENV.get("SECRET_KEY")
+assert API.startswith("http://127.0.0.1") or API.startswith("http://localhost"), "Ce script ne tourne que contre la pile locale."
+FN = API + "/functions/v1"
+ORIGIN = "https://kindayz.app"
+WEBHOOK_SECRET = "whsec_local_test_only"  # valeur locale, définie dans supabase/functions/.env
+
+ok = ko = 0
+def check(name, cond, detail=""):
+    global ok, ko
+    if cond: ok += 1; print(f"  ok     {name}")
+    else: ko += 1; print(f"  ÉCHEC  {name}  {detail}")
+
+def call(method, url, token=None, body=None, headers=None, origin=ORIGIN):
+    h = {"Content-Type": "application/json"}
+    if origin: h["Origin"] = origin
+    if token: h["Authorization"] = "Bearer " + token
+    if headers: h.update(headers)
+    data = body if isinstance(body, (bytes, type(None))) else json.dumps(body).encode()
+    req = urllib.request.Request(url, data=data, method=method, headers=h)
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r: raw, code = r.read(), r.status
+    except urllib.error.HTTPError as e: raw, code = e.read(), e.code
+    try: return code, json.loads(raw or b"null")
+    except Exception: return code, raw.decode(errors="replace")
+
+def signup(label):
+    email = f"test-{label}-{secrets.token_hex(4)}@example.test"
+    code, j = call("POST", API + "/auth/v1/signup", body={"email": email, "password": secrets.token_urlsafe(18)}, headers={"apikey": ANON}, origin=None)
+    assert code == 200 and j.get("access_token"), (code, j)
+    return j["access_token"], j["user"]["id"], email
+
+def db(method, path, body=None, prefer=None):
+    h = {"apikey": SERVICE}
+    if prefer: h["Prefer"] = prefer
+    return call(method, API + "/rest/v1/" + path, token=SERVICE, body=body, headers=h, origin=None)
+
+def cv_body(**over):
+    b = {"intention": "Rencontre amoureuse", "relation": "Sa sœur", "genre": "Une femme", "caractere": "Elle écoute vraiment.",
+         "passions": "La randonnée et les polars.", "souvenir": "Un été en Bretagne.", "defaut": "Toujours en retard",
+         "gabarit": "Neutre Kindayz", "courriel": "", "anonyme": True}
+    b.update(over); return b
+
+def main():
+    print("== Comptes de test")
+    A, a_id, _ = signup("auteur"); B, b_id, _ = signup("visiteur"); C, c_id, _ = signup("tiers")
+    check("trois comptes créés", len({a_id, b_id, c_id}) == 3)
+
+    print("== État du service et refus")
+    code, j = call("GET", FN + "/kindayz-checkout")
+    check("état : offre active", code == 200 and j.get("promo_active") is True, j)
+    check("publier sans connexion → 401", call("POST", FN + "/kindayz-checkout", body=cv_body(code_promo="KINDAYZ27"))[0] == 401)
+    check("publier depuis un autre site → 403", call("POST", FN + "/kindayz-checkout", A, cv_body(), origin="https://pirate.example")[0] == 403)
+    check("sans case d'anonymat → 400", call("POST", FN + "/kindayz-checkout", A, cv_body(anonyme=False))[0] == 400)
+    check("texte trop long → 400", call("POST", FN + "/kindayz-checkout", A, cv_body(caractere="x" * 501, code_promo="KINDAYZ27"))[0] == 400)
+    check("intention inventée → 400", call("POST", FN + "/kindayz-checkout", A, cv_body(intention="Autre", code_promo="KINDAYZ27"))[0] == 400)
+    code, j = call("POST", FN + "/kindayz-checkout", A, cv_body())
+    check("sans code et sans Stripe → paiement indisponible", code == 503 and j.get("error") == "payment_not_available", (code, j))
+
+    print("== Offre de lancement KINDAYZ27")
+    code, j = call("POST", FN + "/kindayz-checkout", A, cv_body(code_promo="FAUXCODE"))
+    check("mauvais code refusé", code == 400 and j.get("error") == "invalid_promo", (code, j))
+    code, j = call("POST", FN + "/kindayz-checkout", A, cv_body(code_promo="kindayz27", courriel="personne@example.test"))
+    check("code accepté (minuscules comprises), publication offerte", code == 200 and j.get("free") is True and "offert=1" in j.get("url", ""), (code, j))
+    code, j = call("POST", FN + "/kindayz-checkout", A, cv_body(code_promo="KINDAYZ27"))
+    check("deuxième publication offerte refusée", code == 409 and j.get("error") == "promo_already_used", (code, j))
+
+    print("== Mon espace")
+    code, j = call("GET", FN + "/kindayz-account", A)
+    cvs = j.get("cvs", []) if code == 200 else []
+    check("l'auteur voit son CV publié", len(cvs) == 1 and cvs[0]["status"] == "paid" and cvs[0]["validation_status"] == "pending", (code, j))
+    cv_id = cvs[0]["id"] if cvs else ""
+    check("e-mail de la personne masqué", cvs and "•" in (cvs[0].get("validation_email") or ""), cvs[:1])
+    check("aucune donnée de paiement ni jeton renvoyé", cvs and not any(k in cvs[0] for k in ("stripe_session_id", "validation_token", "subject_email", "owner_id")))
+    check("un autre compte ne voit pas ce CV", call("GET", FN + "/kindayz-account", B)[1].get("cvs") == [])
+    code, j = call("POST", FN + "/kindayz-account", B, {"id": cv_id, "caractere": "piraté", "passions": "piraté"})
+    check("un autre compte ne peut pas le modifier", code == 404, (code, j))
+    code, j = call("POST", FN + "/kindayz-account", A, {"id": cv_id, "caractere": "Elle écoute vraiment, et elle répond.", "passions": "La randonnée.", "souvenir": "", "defaut": ""})
+    check("l'auteur modifie son texte", code == 200 and j["cv"]["caractere"].endswith("répond.") and j["cv"]["souvenir"] is None, (code, j))
+
+    print("== Publication")
+    code, j = call("GET", FN + "/kindayz-public?intention=amour")
+    pub = [c for c in j.get("cvs", []) if c["id"] == cv_id] if code == 200 else []
+    check("le CV apparaît dans la liste publique", len(pub) == 1, (code, j))
+    check("la liste publique n'expose ni e-mail ni compte", pub and set(pub[0]) == {"id", "genre", "relation", "caractere", "passions", "souvenir", "defaut", "gabarit", "validated"}, pub[:1])
+    check("absent de la liste amitié", cv_id not in [c["id"] for c in call("GET", FN + "/kindayz-public?intention=amitie")[1].get("cvs", [])])
+
+    print("== Validation par la personne présentée")
+    token = db("GET", f"kindayz_cv?id=eq.{cv_id}&select=validation_token")[1][0]["validation_token"]
+    check("un jeton de validation a été créé", bool(token) and len(token) == 64)
+    check("jeton inconnu → 404", call("GET", FN + "/kindayz-validation?token=" + "0" * 64)[0] == 404)
+    code, j = call("GET", FN + "/kindayz-validation?token=" + token)
+    check("la personne lit son portrait", code == 200 and j["validation"] == "pending" and "caractere" in j["cv"], (code, j))
+    check("décision invalide → 400", call("POST", FN + "/kindayz-validation", body={"token": token, "decision": "peut-être"})[0] == 400)
+    code, j = call("POST", FN + "/kindayz-validation", body={"token": token, "decision": "validate"})
+    check("elle valide", code == 200 and j["validation"] == "validated", (code, j))
+    check("impossible de décider deux fois", call("POST", FN + "/kindayz-validation", body={"token": token, "decision": "decline"})[0] == 409)
+    check("la liste publique indique « validé »", any(c["id"] == cv_id and c["validated"] for c in call("GET", FN + "/kindayz-public?intention=amour")[1]["cvs"]))
+    call("POST", FN + "/kindayz-account", A, {"id": cv_id, "caractere": "Texte changé après validation.", "passions": "La randonnée."})
+    check("modifier un CV validé remet la validation en attente", call("GET", FN + "/kindayz-account", A)[1]["cvs"][0]["validation_status"] == "pending")
+
+    print("== Refus de la personne")
+    call("POST", FN + "/kindayz-checkout", C, cv_body(intention="Rencontre amicale", code_promo="KINDAYZ27", courriel="autre@example.test"))
+    c_cv = call("GET", FN + "/kindayz-account", C)[1]["cvs"][0]["id"]
+    t2 = db("GET", f"kindayz_cv?id=eq.{c_cv}&select=validation_token")[1][0]["validation_token"]
+    call("POST", FN + "/kindayz-validation", body={"token": t2, "decision": "decline"})
+    check("un CV refusé disparaît de la liste publique", c_cv not in [c["id"] for c in call("GET", FN + "/kindayz-public?intention=amitie")[1]["cvs"]])
+
+    print("== Messagerie")
+    M = FN + "/kindayz-messages"
+    check("lire ses messages sans connexion → 401", call("GET", M)[0] == 401)
+    code, j = call("POST", M, A, {"action": "start", "cv_id": cv_id, "name": "Moi", "body": "bonjour"})
+    check("on ne peut pas s'écrire sur son propre CV", code == 409 and j.get("error") == "own_cv", (code, j))
+    check("écrire sur un CV refusé → introuvable", call("POST", M, B, {"action": "start", "cv_id": c_cv, "name": "Bob", "body": "bonjour"})[0] == 404)
+    check("message vide refusé", call("POST", M, B, {"action": "start", "cv_id": cv_id, "name": "Bob", "body": "   "})[0] == 400)
+    code, j = call("POST", M, B, {"action": "start", "cv_id": cv_id, "name": "Bob", "body": "Bonjour, ce portrait m'a touché."})
+    check("le visiteur démarre un échange", code == 200 and j.get("conversation_id"), (code, j))
+    conv = j.get("conversation_id", "")
+    code, j = call("POST", M, B, {"action": "start", "cv_id": cv_id, "name": "Bob", "body": "Deuxième message."})
+    check("un seul échange par visiteur et par CV", code == 200 and j.get("conversation_id") == conv, (code, j))
+    code, j = call("GET", M, A)
+    la = j.get("conversations", [])
+    check("l'auteur voit l'échange avec 2 non-lus et un aperçu", len(la) == 1 and la[0]["unread_count"] == 2 and la[0]["role"] == "owner" and la[0]["with"] == "Bob" and la[0]["preview"] == "Deuxième message.", la)
+    check("aucune adresse e-mail dans la liste", "@" not in json.dumps(la))
+    code, j = call("GET", M + "?conversation=" + conv, A)
+    check("l'auteur lit le fil", code == 200 and [m["mine"] for m in j["messages"]] == [False, False], (code, j))
+    check("lire marque comme lu", call("GET", M, A)[1]["conversations"][0]["unread_count"] == 0)
+    code, j = call("POST", M, A, {"action": "send", "conversation_id": conv, "body": "Merci pour votre message !", "name": "Claire"})
+    check("l'auteur répond avec un pseudo", code == 200, (code, j))
+    lb = call("GET", M, B)[1]["conversations"]
+    check("le visiteur voit la réponse (1 non-lu, pseudo de l'auteur)", len(lb) == 1 and lb[0]["unread_count"] == 1 and lb[0]["with"] == "Claire" and lb[0]["role"] == "visitor", lb)
+    check("un tiers ne peut pas lire l'échange", call("GET", M + "?conversation=" + conv, C)[0] == 404)
+    check("un tiers ne peut pas y écrire", call("POST", M, C, {"action": "send", "conversation_id": conv, "body": "intrus"})[0] == 404)
+    check("un tiers ne peut pas le clore", call("POST", M, C, {"action": "close", "conversation_id": conv})[0] == 404)
+    check("le tiers ne voit aucun échange", call("GET", M, C)[1]["conversations"] == [])
+    check("partage du numéro sans confirmation refusé", call("POST", M, B, {"action": "send", "conversation_id": conv, "kind": "contact", "body": "06 12 34 56 78"})[0] == 400)
+    check("numéro invalide refusé", call("POST", M, B, {"action": "send", "conversation_id": conv, "kind": "contact", "body": "abc", "confirm_share": True})[0] == 400)
+    code, j = call("POST", M, B, {"action": "send", "conversation_id": conv, "kind": "contact", "body": "06 12 34 56 78", "confirm_share": True})
+    check("partage du numéro confirmé accepté", code == 200 and j["message"]["kind"] == "contact" and j["message"]["body"] == "0612345678", (code, j))
+    check("message de 1001 caractères refusé", call("POST", M, B, {"action": "send", "conversation_id": conv, "body": "x" * 1001})[0] == 400)
+    check("le visiteur clôt l'échange", call("POST", M, B, {"action": "close", "conversation_id": conv})[0] == 200)
+    code, j = call("POST", M, A, {"action": "send", "conversation_id": conv, "body": "encore là ?"})
+    check("plus personne ne peut écrire dans un échange clos", code == 409 and j.get("error") == "closed", (code, j))
+
+    print("== Paiement : avis de Stripe (simulé, signé avec un secret local)")
+    W = FN + "/kindayz-stripe-webhook"
+    def pending(session):
+        code, rows = db("POST", "kindayz_cv", {"intention": "Rencontre amoureuse", "relation": "Son ami", "genre": "Un homme", "caractere": "c", "passions": "p",
+                                                "gabarit": "g", "owner_id": b_id, "stripe_session_id": session, "subject_email": "x@example.test"}, prefer="return=representation")
+        return rows[0]["id"]
+    def event(kind, session, cv, amount=499, currency="eur", paid="paid", live=False):
+        return json.dumps({"type": kind, "livemode": live, "data": {"object": {"id": session, "metadata": {"cv_id": cv}, "payment_status": paid,
+                           "amount_total": amount, "currency": currency, "payment_intent": "pi_local_test"}}}).encode()
+    def signed(payload, secret=WEBHOOK_SECRET, ts=None):
+        ts = ts or int(time.time())
+        sig = hmac.new(secret.encode(), f"{ts}.".encode() + payload, hashlib.sha256).hexdigest()
+        return call("POST", W, body=payload, headers={"stripe-signature": f"t={ts},v1={sig}"}, origin=None)
+    def state(cv): return db("GET", f"kindayz_cv?id=eq.{cv}&select=status,amount_total,validation_status,validation_token")[1][0]
+
+    s1 = "cs_test_local" + secrets.token_hex(8); cv1 = pending(s1)
+    code, _ = signed(event("checkout.session.completed", s1, cv1), secret="whsec_mauvais_secret")
+    check("fausse signature refusée, CV toujours impayé", code == 400 and state(cv1)["status"] == "pending_payment")
+    code, _ = signed(event("checkout.session.completed", s1, cv1), ts=int(time.time()) - 3600)
+    check("avis trop ancien refusé (rejeu)", code == 400 and state(cv1)["status"] == "pending_payment")
+    code, _ = signed(event("checkout.session.completed", "cs_test_autre_session", cv1))
+    check("avis d'une autre session ignoré", code == 200 and state(cv1)["status"] == "pending_payment")
+    code, _ = signed(event("checkout.session.completed", s1, cv1, paid="unpaid"))
+    check("session non payée ignorée", code == 200 and state(cv1)["status"] == "pending_payment")
+    code, _ = signed(event("checkout.session.completed", s1, cv1))
+    st = state(cv1)
+    check("avis valide → CV payé, validation lancée", code == 200 and st["status"] == "paid" and st["amount_total"] == 499 and st["validation_status"] == "pending" and st["validation_token"], st)
+    code, _ = signed(event("checkout.session.expired", s1, cv1))
+    check("un CV payé ne redevient pas « expiré »", code == 200 and state(cv1)["status"] == "paid")
+    s2 = "cs_test_local" + secrets.token_hex(8); cv2 = pending(s2)
+    signed(event("checkout.session.completed", s2, cv2, amount=1))
+    check("mauvais montant → jamais marqué payé", state(cv2)["status"] == "payment_failed")
+    s3 = "cs_test_local" + secrets.token_hex(8); cv3 = pending(s3)
+    signed(event("checkout.session.expired", s3, cv3))
+    check("session expirée → CV expiré", state(cv3)["status"] == "expired")
+    code, j = call("GET", FN + "/kindayz-status?session_id=" + s1)
+    check("la page de retour lit « payé » pour la session payée", code == 200 and j == {"status": "paid", "test": True}, (code, j))
+    check("…et « échoué » pour le mauvais montant", call("GET", FN + "/kindayz-status?session_id=" + s2)[1].get("status") == "payment_failed")
+    check("session inconnue → 404", call("GET", FN + "/kindayz-status?session_id=cs_test_inconnue0000")[0] == 404)
+
+    print("== Base : aucun accès direct")
+    for t in ("kindayz_cv", "kindayz_conversations", "kindayz_messages"):
+        code, _ = call("GET", f"{API}/rest/v1/{t}?select=*&limit=1", token=A, headers={"apikey": ANON}, origin=None)
+        check(f"un utilisateur connecté ne lit pas {t} directement", code in (401, 403), code)
+
+    print(f"\nRÉSULTAT : {ok} contrôles réussis, {ko} en échec")
+    sys.exit(1 if ko else 0)
+
+if __name__ == "__main__":
+    main()
