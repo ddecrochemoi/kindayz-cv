@@ -9,11 +9,12 @@ API = "https://dqzbblsexdvgnycidbtb.supabase.co"
 META_RE = re.compile(r'<meta http-equiv="Content-Security-Policy"[^>]*>')
 GUARD = '<script src="/guard.js"></script>'
 PROMO = '<script src="/promo.js" defer></script>'
+NAV = '<script src="/nav.js" defer></script>'
 SCRIPT_RE = re.compile(r"<script(?P<attrs>[^>]*)>(?P<body>.*?)</script>", re.S)
 
 def process(path):
     s = path.read_text(encoding="utf-8")
-    s = META_RE.sub("", s).replace(GUARD, "").replace(PROMO, "")
+    s = META_RE.sub("", s).replace(GUARD, "").replace(PROMO, "").replace(NAV, "")
     hashes = []
     for m in SCRIPT_RE.finditer(s):
         attrs, body = m.group("attrs"), m.group("body")
@@ -30,6 +31,7 @@ def process(path):
         "object-src 'none'", "base-uri 'self'", "form-action 'self'",
     ])
     promo = "" if path.name in ("validation.html", "merci.html", "paiement-annule.html") else PROMO
+    promo += "" if path.name == "validation.html" else NAV  # la page de validation s'adresse à la personne présentée, sans navigation
     meta = f'<meta http-equiv="Content-Security-Policy" content="{csp}">' + GUARD + promo
     s2, n = re.subn(r'(<meta charset="utf-8">)', lambda m: m.group(1) + meta, s, count=1)
     assert n == 1, path

@@ -46,7 +46,10 @@
         el('span', { className: 'muted small', textContent: (c.role === 'owner' ? 'Reçu · ' : 'Envoyé · ') + cvLabel(c) + (c.closed ? ' · clos' : '') }), bottom]);
       row.addEventListener('click', () => thread(c.id)); listEl.append(row);
     });
-    if (api_.onCount) api_.onCount(unreadTotal());
+    const total = unreadTotal();
+    try { localStorage.setItem('kindayz_non_lus', String(total)); } catch (e) {}
+    window.dispatchEvent(new Event('kindayz:non-lus'));
+    if (api_.onCount) api_.onCount(total);
   }
   async function loadList() {
     try { convs = (await api('GET')).conversations; renderList(); }
@@ -137,6 +140,6 @@
     if (listTimer) clearInterval(listTimer);
     listTimer = setInterval(() => { if (!document.hidden) loadList(); }, 15000);
   };
-  api_.unmount = function () { if (listTimer) clearInterval(listTimer); if (threadTimer) clearInterval(threadTimer); listTimer = threadTimer = null; openId = null; convs = []; if (root) root.replaceChildren(); };
+  api_.unmount = function () { try { localStorage.removeItem('kindayz_non_lus'); } catch (e) {} window.dispatchEvent(new Event('kindayz:non-lus')); if (listTimer) clearInterval(listTimer); if (threadTimer) clearInterval(threadTimer); listTimer = threadTimer = null; openId = null; convs = []; if (root) root.replaceChildren(); };
   window.KindayzMessages = api_;
 })();

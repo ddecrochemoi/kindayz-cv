@@ -134,7 +134,15 @@
     if (view === 'favs') { favGrid.replaceChildren(); const l = all.filter((p) => favs.has(p.id)); l.length ? l.forEach((p) => favGrid.append(gridCard(p))) : favGrid.append(emptyBox('Vous n’avez pas encore de favori. Faites glisser un portrait vers la droite ou touchez ♡ pour le garder ici.', false)); }
     counts();
   }
-  root.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => { view = b.dataset.view; render(); }));
+  root.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => {
+    view = b.dataset.view; render();
+    history.replaceState(null, '', location.pathname + location.search + (view === 'favs' ? '#favoris' : ''));
+    window.dispatchEvent(new Event('hashchange'));
+  }));
+  // La barre du bas renvoie vers « Favoris » par l'adresse : on suit le # de l'adresse.
+  try { localStorage.setItem('kindayz_dernier_univers', KIND); } catch (e) {}
+  if (location.hash === '#favoris') view = 'favs';
+  window.addEventListener('hashchange', () => { const want = location.hash === '#favoris' ? 'favs' : (view === 'favs' ? (PHONE ? 'swipe' : 'list') : view); if (want !== view) { view = want; render(); } });
   [search, gender].forEach((i) => i.addEventListener('input', render));
   $('#cv-dialog').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
 
