@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=DM+Serif+Display:ital@0;1&display=swap');
 :root{--wine:#311321;--berry:#59263b;--pink:#eebdca;--cream:#faf5f0;--gold:#d9b796;--ink:#381c29}
 *{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:17px/1.7 'DM Sans',sans-serif}
@@ -15,3 +16,4 @@ details{background:#fff;border-radius:14px;padding:16px 20px;margin:10px 0}summa
 .box{background:var(--wine);color:#fff;border-radius:22px;padding:34px;margin:46px 0 20px;text-align:center}.box h2{color:#fff;margin-top:0}.box p{color:#f3dfe5}
 .note{font-size:14px;color:#8b6b72}footer{max-width:860px;margin:auto;padding:20px 6% 50px;font-size:14px;color:#8b6b72}
 footer nav{display:flex;gap:8px 18px;flex-wrap:wrap;margin-bottom:10px}
+.logo{display:inline-flex;align-items:center;gap:.38em;font-family:'Quicksand','DM Sans',sans-serif!important;font-weight:700!important;letter-spacing:-.02em}.logo::before{content:'';flex:none;width:1.5em;height:.96em;background:currentColor;-webkit-mask:url(/koala.svg) center/contain no-repeat;mask:url(/koala.svg) center/contain no-repeat}

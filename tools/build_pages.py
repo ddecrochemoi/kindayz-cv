@@ -144,7 +144,8 @@ PAGES = [
   },
 ]
 
-CSS = """@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=DM+Serif+Display:ital@0;1&display=swap');
+CSS = """@import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=DM+Serif+Display:ital@0;1&display=swap');
 :root{--wine:#311321;--berry:#59263b;--pink:#eebdca;--cream:#faf5f0;--gold:#d9b796;--ink:#381c29}
 *{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:17px/1.7 'DM Sans',sans-serif}
 a{color:var(--berry)}header{background:var(--wine);color:#fff}
@@ -160,7 +161,8 @@ th,td{text-align:left;padding:13px 15px;border-bottom:1px solid #ead9da;vertical
 details{background:#fff;border-radius:14px;padding:16px 20px;margin:10px 0}summary{cursor:pointer;font-weight:700;color:var(--berry)}details p{margin:10px 0 0}
 .box{background:var(--wine);color:#fff;border-radius:22px;padding:34px;margin:46px 0 20px;text-align:center}.box h2{color:#fff;margin-top:0}.box p{color:#f3dfe5}
 .note{font-size:14px;color:#8b6b72}footer{max-width:860px;margin:auto;padding:20px 6% 50px;font-size:14px;color:#8b6b72}
-footer nav{display:flex;gap:8px 18px;flex-wrap:wrap;margin-bottom:10px}"""
+footer nav{display:flex;gap:8px 18px;flex-wrap:wrap;margin-bottom:10px}
+.logo{display:inline-flex;align-items:center;gap:.38em;font-family:'Quicksand','DM Sans',sans-serif!important;font-weight:700!important;letter-spacing:-.02em}.logo::before{content:'';flex:none;width:1.5em;height:.96em;background:currentColor;-webkit-mask:url(/koala.svg) center/contain no-repeat;mask:url(/koala.svg) center/contain no-repeat}"""
 
 def e(t): return html.escape(t, quote=True)
 def plain(t): return re.sub(r"<[^>]+>", "", t)
@@ -198,7 +200,7 @@ def page(p):
 <meta property="og:type" content="article"><meta property="og:site_name" content="Kindayz"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="{e(p['title'])}"><meta property="og:description" content="{e(p['desc'])}"><meta property="og:url" content="{url}"><meta property="og:image" content="{OG}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/pages.css">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script></head>
-<body><header><div class="bar"><a class="logo" href="/">kindayz.</a><a class="cta" href="/creer/">Créer un CV</a></div>
+<body><header><div class="bar"><a class="logo" href="/">kindayz</a><a class="cta" href="/creer/">Créer un CV</a></div>
 <div class="hero"><div class="crumb"><a href="/">Kindayz</a> › {e(p['h1'])}</div><h1>{e(p['h1'])}</h1><p class="lead">{e(p['lead'])}</p></div></header>
 <main>{''.join(body)}
 <div class="box"><h2>Un proche mérite d’être rencontré ?</h2><p>Racontez-le dans un CV Kindayz, pour une rencontre amoureuse ou amicale. 4,99 € par CV, sans abonnement.</p><a class="cta" href="/creer/">Créer un CV pour un proche</a></div>
@@ -251,7 +253,7 @@ def privacy_page():
     return f"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)} | Kindayz</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{url}">
 <link rel="stylesheet" href="/pages.css"></head>
-<body><header><div class="bar"><a class="logo" href="/">kindayz.</a><a class="cta" href="/creer/">Créer un CV</a></div>
+<body><header><div class="bar"><a class="logo" href="/">kindayz</a><a class="cta" href="/creer/">Créer un CV</a></div>
 <div class="hero"><div class="crumb"><a href="/">Kindayz</a> › {e(title)}</div><h1>{e(title)}</h1><p class="lead">{e(desc)}</p></div></header>
 <main>{body}<p class="note">Dernière mise à jour : {TODAY}.</p></main>
 <footer><nav aria-label="Autres pages">{footer_links()}</nav>Kindayz, une marque de Becool Studio — les belles connexions commencent par un geste.</footer></body></html>
@@ -342,7 +344,7 @@ def simple_page(slug, title, desc, sections):
     return f"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)} | Kindayz</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{url}">
 <link rel="stylesheet" href="/pages.css"></head>
-<body><header><div class="bar"><a class="logo" href="/">kindayz.</a><a class="cta" href="/creer/">Créer un CV</a></div>
+<body><header><div class="bar"><a class="logo" href="/">kindayz</a><a class="cta" href="/creer/">Créer un CV</a></div>
 <div class="hero"><div class="crumb"><a href="/">Kindayz</a> › {e(title)}</div><h1>{e(title)}</h1><p class="lead">{e(desc)}</p></div></header>
 <main>{body}<p class="note">Dernière mise à jour : {TODAY}.</p></main>
 <footer><nav aria-label="Autres pages">{footer_links()}</nav>Kindayz, une marque de Becool Studio.</footer></body></html>
@@ -366,7 +368,7 @@ def catalogue_page(c):
 <title>{e(c['title'])} | Kindayz</title><meta name="description" content="{e(c['desc'])}"><link rel="canonical" href="{url}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Kindayz"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="{e(c['title'])}"><meta property="og:description" content="{e(c['desc'])}"><meta property="og:url" content="{url}"><meta property="og:image" content="{OG}"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/pages.css"><link rel="stylesheet" href="/catalogue.css"></head>
-<body><header><div class="bar"><a class="logo" href="/">kindayz.</a><a class="cta" href="/creer/">Créer un CV</a></div>
+<body><header><div class="bar"><a class="logo" href="/">kindayz</a><a class="cta" href="/creer/">Créer un CV</a></div>
 <div class="hero"><div class="crumb"><a href="/">Kindayz</a> › {e(c['h1'])}</div><h1>{e(c['h1'])}</h1><p class="lead">{e(c['lead'])}</p>
 <div class="switch"><a href="/{c['other'][0]}/">{e(c['other'][1])} →</a></div></div></header>
 <div class="cat" id="catalogue" data-kind="{c['kind']}">
