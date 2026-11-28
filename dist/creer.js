@@ -22,6 +22,9 @@
   // Liens avec la personne et gabarits
   const rel = document.querySelector('#relations');
   RELATIONS.forEach((r) => rel.append(el('label', { className: 'chip-r' }, [el('input', { type: 'radio', name: 'relation', value: r, required: true }), r])));
+  // Photos et documents choisis dès la création : ils attendent dans le navigateur jusqu'à la publication.
+  let waiting = 0;
+  if (window.KindayzAttente && document.querySelector('#pieces-attente')) KindayzAttente.mount(document.querySelector('#pieces-attente'), (n) => { waiting = n; });
   const gab = document.querySelector('#gabarits');
   GABARITS.forEach(([name, file], i) => {
     const input = el('input', { type: 'radio', name: 'gabarit', value: name, checked: i === 0 });
@@ -66,7 +69,7 @@
   function recap() {
     const res = document.querySelector('#result'); const old = res.querySelector('.preview-full'); if (old) old.remove();
     const dl = el('dl'), f = she();
-    [['Intention', val('intention')], ['Vous êtes', val('relation')], ['Sur le CV', val('initiale').toUpperCase() + '. · ' + val('ville')], ['Son caractère', val('caractere')], [f ? 'Ce qu’elle aime' : 'Ce qu’il aime', val('passions')], ['Un souvenir', val('souvenir')], ['Son petit défaut', val('defaut')], ['Gabarit', val('gabarit')], ['Validation demandée à', val('courriel')], ['Signé (pour elle seulement)', val('courriel') ? val('prenom_auteur') : '']]
+    [['Intention', val('intention')], ['Vous êtes', val('relation')], ['Sur le CV', val('initiale').toUpperCase() + '. · ' + val('ville')], ['Son caractère', val('caractere')], [f ? 'Ce qu’elle aime' : 'Ce qu’il aime', val('passions')], ['Un souvenir', val('souvenir')], ['Son petit défaut', val('defaut')], ['Gabarit', val('gabarit')], ['Photos et documents', waiting ? waiting + ' fichier' + (waiting > 1 ? 's' : '') + ', joint' + (waiting > 1 ? 's' : '') + ' à la publication' : ''], ['Validation demandée à', val('courriel')], ['Signé (pour elle seulement)', val('courriel') ? val('prenom_auteur') : '']]
       .forEach(([l, v]) => { if (v) dl.append(el('dt', { textContent: l }), el('dd', { textContent: v })); });
     res.querySelector('.sub').after(el('div', { className: 'preview-full' }, [dl]));
   }

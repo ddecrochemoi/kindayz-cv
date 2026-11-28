@@ -44,3 +44,5 @@
 .ki{display:inline-block;width:1.56em;height:1em;background:currentColor;-webkit-mask:url(/koala.svg) center/contain no-repeat;mask:url(/koala.svg) center/contain no-repeat;vertical-align:-.16em}
 .spine .ki{font-size:26px;color:var(--berry);opacity:.55}
 .gab .neutral .ki{font-size:46px;opacity:.6}
+.attente{margin-top:30px;padding-top:6px;border-top:1px solid #ead9da}.attente-list{display:grid;gap:6px;margin:12px 0}.attente-row{display:flex;justify-content:space-between;gap:12px;align-items:center;background:#fff;border:1px solid #ead9da;border-radius:12px;padding:10px 14px;font-size:14px;overflow-wrap:anywhere}
+.creer .attente-row button{background:none!important;border:0!important;padding:2px 4px!important;color:#8a3b3b!important;font:500 14px "DM Sans",sans-serif!important;text-decoration:underline;border-radius:0!important}
