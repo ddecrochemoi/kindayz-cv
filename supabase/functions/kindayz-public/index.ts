@@ -27,7 +27,7 @@ Deno.serve(async (req: Request) => {
 
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const { data, error } = await db.from("kindayz_cv")
-    .select("id,genre,relation,caractere,passions,souvenir,defaut,gabarit,validation_status,paid_at")
+    .select("id,genre,relation,caractere,passions,souvenir,defaut,gabarit,validation_status,contact_mode,subject_user_id,paid_at")
     .eq("status", "paid").eq("is_hidden", false).eq("intention", intention).eq("livemode", !test)
     .neq("validation_status", "declined")
     .order("paid_at", { ascending: false }).limit(200);
@@ -45,6 +45,7 @@ Deno.serve(async (req: Request) => {
       defaut: c.defaut,
       gabarit: c.gabarit,
       validated: c.validation_status === "validated",
+      direct: c.contact_mode === "direct" && !!c.subject_user_id,
     })),
   }, 200);
 });

@@ -82,7 +82,7 @@ def main():
     print("== Offre de lancement KINDAYZ27")
     code, j = call("POST", FN + "/kindayz-checkout", A, cv_body(code_promo="FAUXCODE"))
     check("mauvais code refusé", code == 400 and j.get("error") == "invalid_promo", (code, j))
-    code, j = call("POST", FN + "/kindayz-checkout", A, cv_body(code_promo="kindayz27", courriel="personne@example.test"))
+    code, j = call("POST", FN + "/kindayz-checkout", A, cv_body(code_promo="kindayz27", courriel="personne@example.test", prenom_auteur="Claire"))
     check("code accepté (minuscules comprises), publication offerte", code == 200 and j.get("free") is True and "offert=1" in j.get("url", ""), (code, j))
     code, j = call("POST", FN + "/kindayz-checkout", A, cv_body(code_promo="KINDAYZ27"))
     check("deuxième publication offerte refusée", code == 409 and j.get("error") == "promo_already_used", (code, j))
@@ -104,28 +104,48 @@ def main():
     code, j = call("GET", FN + "/kindayz-public?intention=amour")
     pub = [c for c in j.get("cvs", []) if c["id"] == cv_id] if code == 200 else []
     check("le CV apparaît dans la liste publique", len(pub) == 1, (code, j))
-    check("la liste publique n'expose ni e-mail ni compte", pub and set(pub[0]) == {"id", "genre", "relation", "caractere", "passions", "souvenir", "defaut", "gabarit", "validated"}, pub[:1])
+    check("la liste publique n'expose ni e-mail ni compte ni prénom", pub and set(pub[0]) == {"id", "genre", "relation", "caractere", "passions", "souvenir", "defaut", "gabarit", "validated", "direct"} and "Claire" not in json.dumps(pub), pub[:1])
     check("absent de la liste amitié", cv_id not in [c["id"] for c in call("GET", FN + "/kindayz-public?intention=amitie")[1].get("cvs", [])])
 
     print("== Validation par la personne présentée")
+    V = FN + "/kindayz-validation"
     token = db("GET", f"kindayz_cv?id=eq.{cv_id}&select=validation_token")[1][0]["validation_token"]
     check("un jeton de validation a été créé", bool(token) and len(token) == 64)
-    check("jeton inconnu → 404", call("GET", FN + "/kindayz-validation?token=" + "0" * 64)[0] == 404)
-    code, j = call("GET", FN + "/kindayz-validation?token=" + token)
+    check("jeton inconnu → 404", call("GET", V + "?token=" + "0" * 64)[0] == 404)
+    code, j = call("GET", V + "?token=" + token)
     check("la personne lit son portrait", code == 200 and j["validation"] == "pending" and "caractere" in j["cv"], (code, j))
-    check("décision invalide → 400", call("POST", FN + "/kindayz-validation", body={"token": token, "decision": "peut-être"})[0] == 400)
-    code, j = call("POST", FN + "/kindayz-validation", body={"token": token, "decision": "validate"})
-    check("elle valide", code == 200 and j["validation"] == "validated", (code, j))
-    check("impossible de décider deux fois", call("POST", FN + "/kindayz-validation", body={"token": token, "decision": "decline"})[0] == 409)
-    check("la liste publique indique « validé »", any(c["id"] == cv_id and c["validated"] for c in call("GET", FN + "/kindayz-public?intention=amour")[1]["cvs"]))
-    call("POST", FN + "/kindayz-account", A, {"id": cv_id, "caractere": "Texte changé après validation.", "passions": "La randonnée."})
-    check("modifier un CV validé remet la validation en attente", call("GET", FN + "/kindayz-account", A)[1]["cvs"][0]["validation_status"] == "pending")
+    check("elle sait qui l'a écrit (prénom et lien)", j.get("author") == {"name": "Claire", "relation": "votre sœur"}, j.get("author"))
+    check("par défaut, le proche fait l'intermédiaire", j.get("contact") == "via_author" and j.get("linked") is False)
+    check("décision invalide → 400", call("POST", V, body={"token": token, "portrait": "peut-être"})[0] == 400)
+    check("requête vide → 400", call("POST", V, body={"token": token})[0] == 400)
+    code, j = call("POST", V, body={"token": token, "portrait": "approve"})
+    check("elle approuve le portrait", code == 200 and j["validation"] == "validated", (code, j))
+    check("approuver ne change pas le mode de contact", j.get("contact") == "via_author")
+    check("la liste publique indique « validé », sans contact direct", any(c["id"] == cv_id and c["validated"] and not c["direct"] for c in call("GET", FN + "/kindayz-public?intention=amour")[1]["cvs"]))
+    code, j = call("POST", V, body={"token": token, "portrait": "refuse"})
+    check("elle peut changer d'avis et refuser", code == 200 and j["validation"] == "declined", (code, j))
+    check("refusé → retiré de la liste publique", cv_id not in [c["id"] for c in call("GET", FN + "/kindayz-public?intention=amour")[1]["cvs"]])
+    call("POST", V, body={"token": token, "portrait": "approve"})
+    check("…puis l'approuver de nouveau", any(c["id"] == cv_id for c in call("GET", FN + "/kindayz-public?intention=amour")[1]["cvs"]))
+
+    print("== Demande de correction")
+    check("correction vide refusée", call("POST", V, body={"token": token, "correction": "  "})[0] == 400)
+    check("correction trop longue refusée", call("POST", V, body={"token": token, "correction": "x" * 601})[0] == 400)
+    code, j = call("POST", V, body={"token": token, "correction": "Je n'aime pas la randonnée, plutôt le vélo."})
+    check("la personne demande une correction", code == 200 and j["correction"].startswith("Je n'aime pas"), (code, j))
+    mine = call("GET", FN + "/kindayz-account", A)[1]["cvs"][0]
+    check("l'auteur voit la demande dans son espace", mine.get("correction_request", "").startswith("Je n'aime pas") and mine.get("author_name") == "Claire", mine)
+    call("POST", FN + "/kindayz-account", A, {"id": cv_id, "caractere": "Texte corrigé après la demande.", "passions": "Le vélo."})
+    mine = call("GET", FN + "/kindayz-account", A)[1]["cvs"][0]
+    check("corriger le texte efface la demande et remet la validation en attente", mine["correction_request"] is None and mine["validation_status"] == "pending", mine)
+    call("POST", V, body={"token": token, "portrait": "approve"})
 
     print("== Refus de la personne")
     call("POST", FN + "/kindayz-checkout", C, cv_body(intention="Rencontre amicale", code_promo="KINDAYZ27", courriel="autre@example.test"))
     c_cv = call("GET", FN + "/kindayz-account", C)[1]["cvs"][0]["id"]
     t2 = db("GET", f"kindayz_cv?id=eq.{c_cv}&select=validation_token")[1][0]["validation_token"]
-    call("POST", FN + "/kindayz-validation", body={"token": t2, "decision": "decline"})
+    check("sans prénom d'auteur, l'e-mail reste possible", call("GET", V + "?token=" + t2)[1]["author"] == {"name": None, "relation": "votre sœur"})
+    call("POST", V, body={"token": t2, "portrait": "refuse"})
     check("un CV refusé disparaît de la liste publique", c_cv not in [c["id"] for c in call("GET", FN + "/kindayz-public?intention=amitie")[1]["cvs"]])
 
     print("== Messagerie")
@@ -163,6 +183,27 @@ def main():
     check("le visiteur clôt l'échange", call("POST", M, B, {"action": "close", "conversation_id": conv})[0] == 200)
     code, j = call("POST", M, A, {"action": "send", "conversation_id": conv, "body": "encore là ?"})
     check("plus personne ne peut écrire dans un échange clos", code == 409 and j.get("error") == "closed", (code, j))
+
+    print("== Contact direct avec la personne présentée")
+    E, e_id, _ = signup("auteur2"); P, p_id, _ = signup("personne")
+    call("POST", FN + "/kindayz-checkout", E, cv_body(code_promo="KINDAYZ27", courriel="p@example.test", prenom_auteur="Sam", relation="Son ami", genre="Un homme"))
+    e_cv = call("GET", FN + "/kindayz-account", E)[1]["cvs"][0]["id"]
+    t3 = db("GET", f"kindayz_cv?id=eq.{e_cv}&select=validation_token")[1][0]["validation_token"]
+    code, j = call("POST", V, body={"token": t3, "contact": "direct"})
+    check("contact direct sans compte → connexion demandée", code == 401 and j.get("error") == "auth_required", (code, j))
+    code, j = call("POST", V, P, {"token": t3, "portrait": "approve", "contact": "direct"})
+    check("la personne approuve et choisit le contact direct avec son compte", code == 200 and j["contact"] == "direct" and j["linked"] is True and j["validation"] == "validated", (code, j))
+    check("la liste publique annonce le contact direct", any(c["id"] == e_cv and c["direct"] for c in call("GET", FN + "/kindayz-public?intention=amour")[1]["cvs"]))
+    check("la personne ne peut pas s'écrire à elle-même", call("POST", M, P, {"action": "start", "cv_id": e_cv, "name": "Moi", "body": "bonjour"})[1].get("error") == "own_cv")
+    code, j = call("POST", M, B, {"action": "start", "cv_id": e_cv, "name": "Bob", "body": "Bonjour, j'ai lu votre portrait."})
+    check("un visiteur écrit", code == 200, (code, j))
+    lp = call("GET", M, P)[1]["conversations"]
+    check("le message arrive chez la personne, pas chez l'auteur", len(lp) == 1 and lp[0]["role"] == "owner" and call("GET", M, E)[1]["conversations"] == [], lp)
+    lb2 = [c for c in call("GET", M, B)[1]["conversations"] if c["to_subject"]]
+    check("le visiteur voit qu'il écrit à la personne présentée", len(lb2) == 1 and lb2[0]["with"] == "La personne présentée", lb2)
+    code, j = call("POST", V, body={"token": t3, "contact": "via_author"})
+    check("elle peut revenir à l'intermédiaire", code == 200 and j["contact"] == "via_author", (code, j))
+    check("la liste publique n'annonce plus le contact direct", any(c["id"] == e_cv and not c["direct"] for c in call("GET", FN + "/kindayz-public?intention=amour")[1]["cvs"]))
 
     print("== Paiement : avis de Stripe (simulé, signé avec un secret local)")
     W = FN + "/kindayz-stripe-webhook"

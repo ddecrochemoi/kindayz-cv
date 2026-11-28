@@ -59,7 +59,8 @@ function summary(c: any, me: string, extra?: { preview: string | null; unread: n
   return {
     id: c.id,
     role: mine,
-    with: mine === "owner" ? c.visitor_name : (c.owner_name ?? "Le proche qui présente ce portrait"),
+    with: mine === "owner" ? c.visitor_name : (c.owner_name ?? (c.to_subject ? "La personne présentée" : "Le proche qui présente ce portrait")),
+    to_subject: !!c.to_subject,
     my_name: mine === "owner" ? c.owner_name : c.visitor_name,
     cv: c.kindayz_cv ? { intention: c.kindayz_cv.intention, relation: c.kindayz_cv.relation, genre: c.kindayz_cv.genre } : null,
     last_message_at: c.last_message_at,
@@ -143,10 +144,13 @@ Deno.serve(async (req: Request) => {
       if (typeof b.cv_id !== "string" || !UUID_RE.test(b.cv_id)) throw new Failure(400, "invalid_input");
       const name = clean(b.name, 40, "invalid_name");
       const body = clean(b.body, 1000, "invalid_message");
-      const { data: cv } = await db.from("kindayz_cv").select("id,owner_id,status,is_hidden,validation_status").eq("id", b.cv_id).maybeSingle();
+      const { data: cv } = await db.from("kindayz_cv").select("id,owner_id,status,is_hidden,validation_status,contact_mode,subject_user_id").eq("id", b.cv_id).maybeSingle();
       if (!cv || cv.status !== "paid" || cv.is_hidden || cv.validation_status === "declined") throw new Failure(404, "cv_not_found");
-      if (!cv.owner_id) throw new Failure(409, "no_recipient");
-      if (cv.owner_id === me) throw new Failure(409, "own_cv");
+      // Contact direct choisi par la personne présentée : c'est elle qui reçoit. Sinon, son proche fait l'intermédiaire.
+      const direct = cv.contact_mode === "direct" && !!cv.subject_user_id;
+      const recipient: string | null = direct ? cv.subject_user_id : cv.owner_id;
+      if (!recipient) throw new Failure(409, "no_recipient");
+      if (cv.owner_id === me || recipient === me) throw new Failure(409, "own_cv");
 
       let { data: conv } = await db.from("kindayz_conversations").select("id,closed_at").eq("cv_id", cv.id).eq("visitor_id", me).maybeSingle();
       if (conv?.closed_at) throw new Failure(409, "closed");
@@ -154,7 +158,7 @@ Deno.serve(async (req: Request) => {
         const dayAgo = new Date(now.getTime() - 86400000).toISOString();
         const { count } = await db.from("kindayz_conversations").select("id", { count: "exact", head: true }).eq("visitor_id", me).gte("created_at", dayAgo);
         if ((count ?? 0) >= MAX_NEW_PER_DAY) throw new Failure(429, "too_many_conversations");
-        const ins = await db.from("kindayz_conversations").insert({ cv_id: cv.id, visitor_id: me, owner_id: cv.owner_id, visitor_name: name }).select("id,closed_at").single();
+        const ins = await db.from("kindayz_conversations").insert({ cv_id: cv.id, visitor_id: me, owner_id: recipient, visitor_name: name, to_subject: direct }).select("id,closed_at").single();
         if (ins.error || !ins.data) throw new Failure(500, "storage_failed");
         conv = ins.data;
       }

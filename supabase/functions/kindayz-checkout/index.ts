@@ -51,12 +51,21 @@ function hex(buf: ArrayBuffer) {
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-// E-mail de validation facultative à la personne présentée (même message que celui du webhook Stripe).
-async function sendValidationEmail(to: string, token: string): Promise<boolean> {
+// Le lien de l'auteur, dit du point de vue de la personne présentée.
+const REL: Record<string, string> = {
+  "Son ami": "votre ami", "Son amie": "votre amie", "Sa sœur": "votre sœur", "Son frère": "votre frère", "Sa mère": "votre mère", "Son père": "votre père",
+  "Sa cousine": "votre cousine", "Son cousin": "votre cousin", "Sa collègue": "votre collègue", "Son collègue": "votre collègue", "Un autre proche": "un de vos proches",
+};
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
+
+// E-mail à la personne présentée : il dit qui a écrit le portrait (prénom et lien), jamais au public.
+async function sendValidationEmail(to: string, token: string, authorName: string | null, relation: string): Promise<boolean> {
   const apiKey = Deno.env.get("KINDAYZ_BREVO_API_KEY") ?? Deno.env.get("BREVO_API_KEY") ?? "";
   if (!apiKey) return false;
   const link = `${SITE}/validation.html?token=${token}`;
-  const explain = "Si vous le validez, vos photos et les détails ajoutés pourront être visibles, et les personnes intéressées pourront vous écrire directement. Sinon, les messages restent adressés à la personne qui a écrit le portrait.";
+  const rel = REL[relation] ?? "un de vos proches";
+  const who = authorName ? `${authorName}, ${rel},` : rel.charAt(0).toUpperCase() + rel.slice(1);
+  const explain = "Vous pouvez le lire, dire s’il vous convient, demander une correction, et choisir si l’on peut vous écrire directement ou si votre proche fait l’intermédiaire. Vous pourrez changer d’avis à tout moment avec ce même lien.";
   try {
     const res = await fetch("https://api.brevo.com/v3/smtp/email", {
       method: "POST",
@@ -64,9 +73,9 @@ async function sendValidationEmail(to: string, token: string): Promise<boolean> 
       body: JSON.stringify({
         sender: { name: "Kindayz", email: MAIL_FROM },
         to: [{ email: to }],
-        subject: "Un proche a écrit un portrait de vous sur Kindayz",
-        textContent: `Bonjour,\n\nUn proche a écrit un portrait de vous sur Kindayz. Ce portrait est anonyme : il ne contient ni votre nom, ni photo, ni coordonnées.\n\nVous pouvez le lire ici, puis le valider ou le refuser :\n${link}\n\n${explain}\n\nCe lien est personnel, ne le transférez pas.\n\nL'équipe Kindayz`,
-        htmlContent: `<div style="font-family:Georgia,serif;color:#381c29;max-width:520px;margin:auto;padding:24px;line-height:1.6"><h1 style="font-size:22px;color:#59263b">Un proche a écrit un portrait de vous</h1><p>Ce portrait est anonyme : il ne contient ni votre nom, ni photo, ni coordonnées.</p><p>Vous pouvez le lire, puis le valider ou le refuser.</p><p><a href="${link}" style="display:inline-block;border-radius:50px;padding:14px 23px;background:#59263b;color:#fff;font-weight:700;text-decoration:none">Lire mon portrait</a></p><p>${explain}</p><p style="font-size:13px;color:#6e4d32">Ce lien est personnel, ne le transférez pas.</p></div>`,
+        subject: authorName ? `${authorName} a écrit un portrait de vous sur Kindayz` : "Un proche a écrit un portrait de vous sur Kindayz",
+        textContent: `Bonjour,\n\n${who} a écrit un portrait de vous sur Kindayz. Ce portrait est anonyme : il ne contient ni votre nom, ni photo, ni coordonnées.\n\nLisez-le ici :\n${link}\n\n${explain}\n\nCe lien est personnel, ne le transférez pas.\n\nL'équipe Kindayz`,
+        htmlContent: `<div style="font-family:Georgia,serif;color:#381c29;max-width:520px;margin:auto;padding:24px;line-height:1.6"><h1 style="font-size:22px;color:#59263b">${esc(who)} a écrit un portrait de vous</h1><p>Ce portrait est anonyme : il ne contient ni votre nom, ni photo, ni coordonnées.</p><p><a href="${link}" style="display:inline-block;border-radius:50px;padding:14px 23px;background:#59263b;color:#fff;font-weight:700;text-decoration:none">Lire mon portrait</a></p><p>${explain}</p><p style="font-size:13px;color:#6e4d32">Ce lien est personnel, ne le transférez pas.</p></div>`,
       }),
     });
     if (!res.ok) console.error("validation email failed", res.status);
@@ -117,6 +126,7 @@ Deno.serve(async (req: Request) => {
       defaut: text(b.defaut, 120, false),
       gabarit: text(b.gabarit, 60, true),
       subject_email: email,
+      author_name: text(b.prenom_auteur, 40, false),
       no_identifying_details: true,
     };
   } catch (e) {
@@ -159,7 +169,7 @@ Deno.serve(async (req: Request) => {
       console.error("free insert failed", freeErr);
       return json({ error: "storage_failed" }, 500, origin);
     }
-    if (token && await sendValidationEmail(row.subject_email as string, token)) {
+    if (token && await sendValidationEmail(row.subject_email as string, token, row.author_name as string | null, row.relation as string)) {
       await db.from("kindayz_cv").update({ validation_email_sent_at: new Date().toISOString() }).eq("id", free.id);
     }
     return json({ url: `${SITE}/compte.html?offert=1`, free: true }, 200, origin);

@@ -42,7 +42,9 @@
 
 <section class="step" data-step="8" hidden><h1>Dernière étape</h1>
 <label class="field">Son adresse e-mail <em>(facultatif)</em><input name="courriel" type="email" placeholder="son-adresse@exemple.fr" autocomplete="off"></label>
-<p class="sub small">Si vous l’indiquez, nous lui envoyons le portrait. Si la personne le valide, on pourra lui écrire directement ; sinon les messages vous arrivent à vous. Laissez vide pour une surprise, ou si ce portrait est le vôtre.</p>
+<p class="sub small">Si vous l’indiquez, nous lui envoyons le portrait. Elle pourra dire s’il lui convient, demander une correction, et choisir si l’on peut lui écrire directement ou si vous faites l’intermédiaire. Laissez vide pour une surprise, ou si ce portrait est le vôtre.</p>
+<label class="field" id="prenom-field" hidden>Votre prénom <em>(elle seule le verra)</em><input name="prenom_auteur" type="text" maxlength="40" placeholder="Claire" autocomplete="given-name"></label>
+<p class="sub small" id="prenom-help" hidden>Pour qu’elle sache qui a écrit : « Claire, votre sœur, a écrit un portrait de vous ». Votre prénom n’apparaît jamais sur le CV public.</p>
 <label class="check"><input type="checkbox" name="anonyme" required><span>Je confirme que la personne présentée et moi-même sommes majeurs, et que ce portrait ne contient aucun élément permettant d’identifier la personne (nom, photo, coordonnées, lieu précis).</span></label></section>
 
 <section class="step" data-step="9" id="result" hidden><h1>Votre CV est prêt</h1><p class="sub">Relisez-le. Il sera enregistré et publié dès que vous aurez confirmé.</p>

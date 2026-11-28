@@ -5,7 +5,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const SITE = "https://kindayz.app";
 const ALLOWED_ORIGINS = [SITE, "https://www.kindayz.app"];
-const FIELDS = "id,created_at,updated_at,status,paid_at,livemode,validation_status,subject_email,intention,relation,genre,caractere,passions,souvenir,defaut,gabarit";
+const FIELDS = "id,created_at,updated_at,status,paid_at,livemode,validation_status,contact_mode,correction_request,author_name,subject_email,intention,relation,genre,caractere,passions,souvenir,defaut,gabarit";
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 function text(v: unknown, max: number, required: boolean): string | null {
@@ -77,6 +77,9 @@ Deno.serve(async (req: Request) => {
     patch.validation_status = "pending";
     patch.validation_decided_at = null;
   }
+  // Le texte a été retouché : la demande de correction est considérée comme traitée.
+  patch.correction_request = null;
+  patch.correction_requested_at = null;
   const { data: upd, error } = await db.from("kindayz_cv").update(patch).eq("id", id).eq("owner_id", user.id).select(FIELDS).single();
   if (error || !upd) return out({ error: "storage_failed" }, 500);
   return out({ cv: view(upd) }, 200);

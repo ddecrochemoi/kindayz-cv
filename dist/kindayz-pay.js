@@ -1,7 +1,7 @@
 /* Kindayz — publication d'un CV depuis le récapitulatif : connexion, code de lancement ou paiement. */
 (function () {
   const TEST = new URLSearchParams(location.search).get('test') === '1';
-  const FIELDS = ['intention', 'relation', 'genre', 'caractere', 'passions', 'souvenir', 'defaut', 'gabarit', 'courriel'];
+  const FIELDS = ['intention', 'relation', 'genre', 'caractere', 'passions', 'souvenir', 'defaut', 'gabarit', 'courriel', 'prenom_auteur'];
   const DRAFT = 'kindayz_draft', RESUME = 'kindayz_resume';
   const ERR = {
     invalid_promo: 'Ce code promo n’est pas valable.', promo_expired: 'Cette offre est terminée.',

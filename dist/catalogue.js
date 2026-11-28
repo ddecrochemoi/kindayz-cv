@@ -39,7 +39,7 @@
     const paras = [c.caractere, (she ? 'Ce qu’elle aime : ' : 'Ce qu’il aime : ') + c.passions];
     if (c.souvenir) paras.push(c.souvenir);
     if (c.defaut) paras.push('Son petit défaut : ' + c.defaut);
-    return { id: 'cv-' + c.id, gender: c.genre, paras, author: (she ? 'Présentée par ' : 'Présenté par ') + c.relation.toLowerCase(), validated: c.validated, demo: false, art: GABARITS[c.gabarit] || '', hook: hook(c.caractere), defaut: c.defaut || '' };
+    return { id: 'cv-' + c.id, gender: c.genre, paras, author: (she ? 'Présentée par ' : 'Présenté par ') + c.relation.toLowerCase(), validated: c.validated, direct: !!c.direct, demo: false, art: GABARITS[c.gabarit] || '', hook: hook(c.caractere), defaut: c.defaut || '' };
   }
   function fromDemo(p) { return { id: 'ex-' + p.id, gender: p.gender, paras: p.paras, author: p.author, validated: false, demo: true, art: '', hook: hook(p.paras[0]), defaut: '' }; }
 
@@ -48,7 +48,7 @@
   function chatLink(p) {
     // Les messages arrivent dans l'espace du proche qui a écrit le CV (messagerie Kindayz).
     if (p.demo) { const s = el('button', { type: 'button', textContent: 'Portrait d’exemple', disabled: true }); s.title = 'Ce portrait est un exemple fictif : on ne peut pas lui écrire.'; s.style.opacity = '.5'; return s; }
-    return el('a', { className: 'primary', textContent: 'Écrire à son proche', href: '/compte.html?ecrire=' + encodeURIComponent(p.id.slice(3)) });
+    return el('a', { className: 'primary', textContent: p.direct ? (p.gender === 'f' ? 'Lui écrire directement' : 'Lui écrire directement') : 'Écrire à son proche', href: '/compte.html?ecrire=' + encodeURIComponent(p.id.slice(3)) });
   }
   function filtered() {
     const q = search.value.trim().toLocaleLowerCase('fr');

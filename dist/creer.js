@@ -63,7 +63,7 @@
   function recap() {
     const res = document.querySelector('#result'); const old = res.querySelector('.preview-full'); if (old) old.remove();
     const dl = el('dl'), f = she();
-    [['Intention', val('intention')], ['Vous êtes', val('relation')], ['Son caractère', val('caractere')], [f ? 'Ce qu’elle aime' : 'Ce qu’il aime', val('passions')], ['Un souvenir', val('souvenir')], ['Son petit défaut', val('defaut')], ['Gabarit', val('gabarit')], ['Validation demandée à', val('courriel')]]
+    [['Intention', val('intention')], ['Vous êtes', val('relation')], ['Son caractère', val('caractere')], [f ? 'Ce qu’elle aime' : 'Ce qu’il aime', val('passions')], ['Un souvenir', val('souvenir')], ['Son petit défaut', val('defaut')], ['Gabarit', val('gabarit')], ['Validation demandée à', val('courriel')], ['Signé (pour elle seulement)', val('courriel') ? val('prenom_auteur') : '']]
       .forEach(([l, v]) => { if (v) dl.append(el('dt', { textContent: l }), el('dd', { textContent: v })); });
     res.querySelector('.sub').after(el('div', { className: 'preview-full' }, [dl]));
   }
@@ -79,6 +79,7 @@
     if (n === 8) {
       const mail = form.querySelector('[name=courriel]');
       if (mail.value.trim() && !mail.checkValidity()) return fail('Cette adresse e-mail ne semble pas valide. Vous pouvez aussi laisser le champ vide.');
+      if (mail.value.trim() && !val('prenom_auteur')) return fail('Indiquez votre prénom : la personne doit savoir qui a écrit son portrait.');
       if (!form.querySelector('[name=anonyme]').checked) return fail('Cochez la case de confirmation pour continuer.');
     }
     return true;
@@ -103,6 +104,7 @@
   });
   form.addEventListener('input', (e) => {
     preview();
+    if (e.target.name === 'courriel') { const on = !!e.target.value.trim(); document.querySelector('#prenom-field').hidden = !on; document.querySelector('#prenom-help').hidden = !on; }
     const c = form.querySelector('[data-counter="' + e.target.name + '"]'); if (c) c.textContent = e.target.value.length + ' / 500';
   });
   // « submit » = passage au récapitulatif (kindayz-pay.js s'en sert aussi pour revenir après la connexion).

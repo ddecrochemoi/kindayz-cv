@@ -64,8 +64,8 @@
     const text = el('textarea', { maxLength: 1000, required: true, placeholder: 'Présentez-vous en quelques mots et dites ce qui vous a touché dans ce portrait.' });
     const msg = el('p', { className: 'muted' }), send = el('button', { className: 'btn', type: 'submit', textContent: 'Envoyer le message' });
     const cancel = el('button', { className: 'btn ghost', type: 'button', textContent: 'Annuler' });
-    const form = el('form', { className: 'msg-compose' }, [el('h3', { textContent: 'Écrire au proche qui présente ce portrait' }),
-      el('p', { className: 'muted', textContent: 'Votre adresse e-mail n’est jamais communiquée. Vous échangez sous le prénom ou le pseudo de votre choix.' }),
+    const form = el('form', { className: 'msg-compose' }, [el('h3', { textContent: 'Écrire à propos de ce portrait' }),
+      el('p', { className: 'muted', textContent: 'Votre message arrive à la personne présentée si elle a choisi d’être contactée directement, sinon au proche qui a écrit le portrait. Votre adresse e-mail n’est jamais communiquée.' }),
       el('label', {}, ['Votre prénom ou pseudo', name]), el('label', {}, ['Votre message', text]), msg, el('div', { className: 'actions' }, [send, cancel])]);
     const done = () => { const u = new URL(location.href); u.searchParams.delete('ecrire'); history.replaceState(null, '', u.pathname + u.search + '#messages'); };
     cancel.addEventListener('click', () => { done(); back(); });
