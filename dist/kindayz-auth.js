@@ -32,6 +32,12 @@
     const redirectTo = opts.redirectTo;
     const sb = await client();
     let pendingEmail = '';
+    // Google n'est proposé que s'il est activé dans le projet (sinon le clic mène à une page d'erreur).
+    let googleOn = false;
+    try {
+      const r = await fetch(SUPABASE_URL + '/auth/v1/settings', { headers: { apikey: PUBLIC_KEY } });
+      googleOn = !!((await r.json()).external || {}).google;
+    } catch (e) {}
     const msg = el('p', { className: 'auth-msg' });
     msg.setAttribute('role', 'status');
 
@@ -81,8 +87,7 @@
 
       box.append(
         el('p', { className: 'auth-title', textContent: opts.title || 'Connectez-vous ou créez votre compte' }),
-        google,
-        el('p', { className: 'auth-or', textContent: 'ou' }),
+        ...(googleOn ? [google, el('p', { className: 'auth-or', textContent: 'ou' })] : []),
         el('div', { className: 'auth-row' }, [email, send]),
         codeRow,
         msg,
