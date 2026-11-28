@@ -6,7 +6,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const SITE = "https://kindayz.app";
 const ALLOWED_ORIGINS = [SITE, "https://www.kindayz.app"];
-const FIELDS = "id,created_at,updated_at,status,paid_at,livemode,validation_status,contact_mode,correction_request,author_name,invite_token,subject_email,intention,relation,genre,caractere,passions,souvenir,defaut,gabarit";
+const FIELDS = "id,created_at,updated_at,status,paid_at,livemode,validation_status,contact_mode,correction_request,author_name,invite_token,subject_email,initial,city,first_name,intention,relation,genre,caractere,passions,souvenir,defaut,gabarit";
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 function text(v: unknown, max: number, required: boolean): string | null {
@@ -101,6 +101,21 @@ Deno.serve(async (req: Request) => {
     return out({ invite_url: `${SITE}/contribuer.html?jeton=${token}` }, 200);
   }
 
+  // Supprimer un de ses CV, pour de bon : texte, voix, fichiers et échanges. La raison nourrit un suivi anonyme.
+  if (b.action === "delete") {
+    if (typeof b.id !== "string" || !UUID_RE.test(b.id)) return out({ error: "invalid_input" }, 400);
+    const reason = ["met_kindayz", "met_elsewhere", "break", "other"].includes(b.reason) ? b.reason : "other";
+    const { data: cv } = await db.from("kindayz_cv").select("id,intention,status").eq("id", b.id).eq("owner_id", user.id).maybeSingle();
+    if (!cv) return out({ error: "not_found" }, 404);
+    const { data: files } = await db.from("kindayz_pieces").select("path,blur_path").eq("cv_id", cv.id);
+    const paths = (files ?? []).flatMap((f) => [f.path, f.blur_path]).filter(Boolean);
+    if (paths.length) await db.storage.from("kindayz-pieces").remove(paths);
+    const { error } = await db.from("kindayz_cv").delete().eq("id", cv.id).eq("owner_id", user.id);
+    if (error) return out({ error: "storage_failed" }, 500);
+    if (cv.status === "paid" || cv.status === "paused") await db.from("kindayz_outcomes").insert({ kind: "delete", reason, intention: cv.intention });
+    return out({ ok: true }, 200);
+  }
+
   // Accepter ou refuser l'ajout d'un proche.
   if (b.action === "moderate") {
     if (typeof b.contribution_id !== "string" || !UUID_RE.test(b.contribution_id) || (b.decision !== "approve" && b.decision !== "reject")) return out({ error: "invalid_input" }, 400);
@@ -130,6 +145,9 @@ Deno.serve(async (req: Request) => {
       defaut: text(b.defaut, 120, false),
       updated_at: new Date().toISOString(),
     };
+    // Ville et initiale : facultatives ici, pour compléter un CV créé avant qu'elles existent.
+    if (b.ville !== undefined) patch.city = text(b.ville, 60, false);
+    if (b.initiale !== undefined) patch.initial = (text(b.initiale, 40, false) ?? "").replace(/[^\p{L}]/gu, "").slice(0, 1).toUpperCase() || null;
   } catch (e) {
     return out({ error: "invalid_input", detail: (e as Error).message }, 400);
   }

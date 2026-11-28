@@ -93,3 +93,6 @@ dialog.cv .poster{border-radius:14px;margin:10px 0 12px;cursor:default}
 dialog.cv details{margin:0 0 12px}dialog.cv summary{cursor:pointer;font-weight:700;color:var(--berry);font-size:14px}
 dialog.cv details p{margin:10px 0 0;font-size:15px;line-height:1.55}
 .preview .poster{border-radius:16px;box-shadow:0 14px 34px #5b29331f}
+.poster .pq{position:absolute;aspect-ratio:1;background:#fff;display:grid;place-items:center;border-radius:2px;overflow:hidden}
+.poster .pq canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+.who strong{color:var(--ink,#381c29)}

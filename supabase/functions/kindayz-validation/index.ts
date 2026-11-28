@@ -9,7 +9,7 @@ const SITE = "https://kindayz.app";
 const ALLOWED_ORIGINS = [SITE, "https://www.kindayz.app"];
 const TOKEN_RE = /^[a-f0-9]{64}$/;
 const MAIL_FROM = "contact@kindayz.app";
-const FIELDS = "id,owner_id,status,validation_status,contact_mode,subject_user_id,author_name,correction_request,intention,relation,genre,caractere,passions,souvenir,defaut,gabarit,livemode";
+const FIELDS = "id,owner_id,initial,city,first_name,status,validation_status,contact_mode,subject_user_id,author_name,correction_request,intention,relation,genre,caractere,passions,souvenir,defaut,gabarit,livemode";
 // Le lien de l'auteur, dit du point de vue de la personne présentée.
 const REL: Record<string, string> = {
   "Son ami": "votre ami", "Son amie": "votre amie", "Sa sœur": "votre sœur", "Son frère": "votre frère", "Sa mère": "votre mère", "Son père": "votre père",
@@ -48,6 +48,10 @@ function view(cv: any, contributions: unknown[] = [], pieces: unknown[] = []) {
   return {
     contributions,
     pieces,
+    paused: cv.status === "paused",
+    first_name: cv.first_name ?? null,
+    initial: cv.initial ?? null,
+    city: cv.city ?? null,
     validation: cv.validation_status,
     contact: cv.contact_mode,
     linked: !!cv.subject_user_id,
@@ -85,7 +89,7 @@ Deno.serve(async (req: Request) => {
 
   const db: Db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const { data: cv } = await db.from("kindayz_cv").select(FIELDS).eq("validation_token", token).maybeSingle();
-  if (!cv || cv.status !== "paid") return out({ error: "not_found" }, 404);
+  if (!cv || (cv.status !== "paid" && cv.status !== "paused")) return out({ error: "not_found" }, 404);
   // La personne voit aussi les ajouts des autres proches, une fois acceptés par l'auteur.
   const { data: adds } = await db.from("kindayz_contributions").select("relation,body").eq("cv_id", cv.id).eq("status", "approved").order("created_at", { ascending: true });
   const contributions = (adds ?? []).map((a: { relation: string; body: string }) => ({ relation: REL[a.relation] ?? "un de vos proches", body: a.body }));
@@ -119,6 +123,22 @@ Deno.serve(async (req: Request) => {
       patch.contact_mode = "direct";
       patch.subject_user_id = auth.user.id;
     } else return out({ error: "invalid_input" }, 400);
+  }
+  // Elle seule met son portrait en pause (il disparaît du site, rien n'est supprimé) ou le remet en ligne.
+  if (b.pause !== undefined) {
+    if (typeof b.pause !== "boolean") return out({ error: "invalid_input" }, 400);
+    patch.status = b.pause ? "paused" : "paid";
+    patch.paused_at = b.pause ? new Date().toISOString() : null;
+    if (b.pause && cv.status === "paid") {
+      const reason = ["met_kindayz", "met_elsewhere", "break", "other"].includes(b.reason) ? b.reason : "other";
+      await db.from("kindayz_outcomes").insert({ kind: "pause", reason, intention: cv.intention });
+    }
+  }
+  // Elle seule décide d'afficher son prénom à la place de son initiale (chaîne vide : on revient à l'initiale).
+  if (b.prenom !== undefined) {
+    const p = typeof b.prenom === "string" ? b.prenom.trim() : "";
+    if (p.length > 30) return out({ error: "invalid_input" }, 400);
+    patch.first_name = p || null;
   }
   if (b.correction !== undefined) {
     const t = typeof b.correction === "string" ? b.correction.trim() : "";

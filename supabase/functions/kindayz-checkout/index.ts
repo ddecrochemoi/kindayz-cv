@@ -127,6 +127,9 @@ Deno.serve(async (req: Request) => {
       gabarit: text(b.gabarit, 60, true),
       subject_email: email,
       author_name: text(b.prenom_auteur, 40, false),
+      // Initiale du prénom (le mystère reste entier) et ville, pour les rencontres près de chez soi.
+      initial: (text(b.initiale, 40, false) ?? "").replace(/[^\p{L}]/gu, "").slice(0, 1).toUpperCase() || null,
+      city: text(b.ville, 60, false),
       no_identifying_details: true,
     };
   } catch (e) {
@@ -150,7 +153,7 @@ Deno.serve(async (req: Request) => {
     if (promo !== PROMO_CODE) return json({ error: "invalid_promo" }, 400, origin);
     if (!promoActive) return json({ error: "promo_expired" }, 400, origin);
     const { count: published } = await db.from("kindayz_cv").select("id", { count: "exact", head: true })
-      .eq("owner_id", user.id).eq("status", "paid").eq("livemode", true);
+      .eq("owner_id", user.id).in("status", ["paid", "paused"]).eq("livemode", true);
     if ((published ?? 0) > 0) return json({ error: "promo_already_used" }, 409, origin);
 
     const token = row.subject_email ? hex(crypto.getRandomValues(new Uint8Array(32)).buffer) : null;

@@ -1,5 +1,6 @@
-// Kindayz — messagerie entre un visiteur et le rédacteur d'un CV publié.
-// Authentification : jeton Supabase Auth (Authorization: Bearer …). Un échange par (CV, visiteur).
+// Kindayz — messagerie privée entre un visiteur et le proche qui a écrit un CV, ou la personne présentée
+// quand elle a accepté d'être contactée directement (le visiteur choisit). Un échange par (CV, visiteur, destinataire).
+// Authentification : jeton Supabase Auth (Authorization: Bearer …).
 // Les adresses e-mail ne sont jamais renvoyées ; l'alerte e-mail ne contient pas le texte du message.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
@@ -25,7 +26,7 @@ function clean(v: unknown, max: number, code: string): string {
 // deno-lint-ignore no-explicit-any
 type Db = any;
 
-async function notify(db: Db, userId: string) {
+async function notify(db: Db, userId: string, followup = false) {
   const key = Deno.env.get("KINDAYZ_BREVO_API_KEY") ?? Deno.env.get("BREVO_API_KEY") ?? "";
   if (!key) return false;
   const { data } = await db.auth.admin.getUserById(userId);
@@ -39,9 +40,13 @@ async function notify(db: Db, userId: string) {
       body: JSON.stringify({
         sender: { name: "Kindayz", email: MAIL_FROM },
         to: [{ email: to }],
-        subject: "Vous avez un nouveau message sur Kindayz",
-        textContent: `Bonjour,\n\nQuelqu’un vous a écrit sur Kindayz. Pour lire et répondre, connectez-vous à votre espace :\n${link}\n\nPour votre confidentialité, le contenu du message n’est pas repris dans cet e-mail.\n\nL’équipe Kindayz`,
-        htmlContent: `<div style="font-family:Georgia,serif;color:#381c29;max-width:520px;margin:auto;padding:24px;line-height:1.6"><h1 style="font-size:22px;color:#59263b">Vous avez un nouveau message</h1><p>Quelqu’un vous a écrit sur Kindayz.</p><p><a href="${link}" style="display:inline-block;border-radius:50px;padding:14px 23px;background:#59263b;color:#fff;font-weight:700;text-decoration:none">Lire et répondre</a></p><p style="font-size:13px;color:#6e4d32">Pour votre confidentialité, le contenu du message n’est pas repris dans cet e-mail.</p></div>`,
+        subject: followup ? "Kindayz : vous êtes-vous rencontrés ?" : "Vous avez un nouveau message sur Kindayz",
+        textContent: followup
+          ? `Bonjour,\n\nIl y a quelque temps, vous avez échangé avec quelqu’un sur Kindayz. Comment cela s’est-il passé ? Dites-le-nous en un clic dans votre échange, cela nous aide à améliorer Kindayz :\n${link}\n\nVotre réponse reste anonyme.\n\nL’équipe Kindayz`
+          : `Bonjour,\n\nQuelqu’un vous a écrit sur Kindayz. Pour lire et répondre, connectez-vous à votre espace :\n${link}\n\nPour votre confidentialité, le contenu du message n’est pas repris dans cet e-mail.\n\nL’équipe Kindayz`,
+        htmlContent: followup
+          ? `<div style="font-family:Georgia,serif;color:#381c29;max-width:520px;margin:auto;padding:24px;line-height:1.6"><h1 style="font-size:22px;color:#59263b">Vous êtes-vous rencontrés ?</h1><p>Il y a quelque temps, vous avez échangé avec quelqu’un sur Kindayz. Dites-nous en un clic comment cela s’est passé : cela nous aide à améliorer Kindayz.</p><p><a href="${link}" style="display:inline-block;border-radius:50px;padding:14px 23px;background:#59263b;color:#fff;font-weight:700;text-decoration:none">Ouvrir mon échange</a></p><p style="font-size:13px;color:#6e4d32">Votre réponse reste anonyme.</p></div>`
+          : `<div style="font-family:Georgia,serif;color:#381c29;max-width:520px;margin:auto;padding:24px;line-height:1.6"><h1 style="font-size:22px;color:#59263b">Vous avez un nouveau message</h1><p>Quelqu’un vous a écrit sur Kindayz.</p><p><a href="${link}" style="display:inline-block;border-radius:50px;padding:14px 23px;background:#59263b;color:#fff;font-weight:700;text-decoration:none">Lire et répondre</a></p><p style="font-size:13px;color:#6e4d32">Pour votre confidentialité, le contenu du message n’est pas repris dans cet e-mail.</p></div>`,
       }),
     });
     if (!r.ok) console.error("message alert failed", r.status);
@@ -50,6 +55,25 @@ async function notify(db: Db, userId: string) {
     console.error("message alert error", (e as Error).message);
     return false;
   }
+}
+
+// Relance quotidienne : deux semaines après le début d'un échange où les deux se sont écrit, sans issue connue,
+// chacun reçoit une fois « Vous êtes-vous rencontrés ? ».
+async function followups(db: Db) {
+  const before = new Date(Date.now() - 14 * 86400000).toISOString();
+  const { data: convs } = await db.from("kindayz_conversations").select("id,visitor_id,owner_id")
+    .lt("created_at", before).is("followup_sent_at", null).is("outcome", null).is("closed_at", null).limit(40);
+  let sent = 0;
+  // deno-lint-ignore no-explicit-any
+  for (const c of (convs ?? []) as any[]) {
+    const { data: ms } = await db.from("kindayz_messages").select("sender_id").eq("conversation_id", c.id).limit(200);
+    // deno-lint-ignore no-explicit-any
+    if (new Set((ms ?? []).map((m: any) => m.sender_id)).size >= 2) {
+      for (const u of [c.visitor_id, c.owner_id]) if (await notify(db, u, true)) sent++;
+    }
+    await db.from("kindayz_conversations").update({ followup_sent_at: new Date().toISOString() }).eq("id", c.id);
+  }
+  return sent;
 }
 
 // deno-lint-ignore no-explicit-any
@@ -62,7 +86,9 @@ function summary(c: any, me: string, extra?: { preview: string | null; unread: n
     with: mine === "owner" ? c.visitor_name : (c.owner_name ?? (c.to_subject ? "La personne présentée" : "Le proche qui présente ce portrait")),
     to_subject: !!c.to_subject,
     my_name: mine === "owner" ? c.owner_name : c.visitor_name,
-    cv: c.kindayz_cv ? { intention: c.kindayz_cv.intention, relation: c.kindayz_cv.relation, genre: c.kindayz_cv.genre } : null,
+    cv: c.kindayz_cv ? { id: c.cv_id, intention: c.kindayz_cv.intention, relation: c.kindayz_cv.relation, genre: c.kindayz_cv.genre, passions: c.kindayz_cv.passions, city: c.kindayz_cv.city ?? null } : null,
+    visitor_city: c.visitor_city ?? null,
+    outcome: c.outcome ?? null,
     last_message_at: c.last_message_at,
     unread: extra ? extra.unread > 0 : (!!c.last_sender_id && c.last_sender_id !== me && (!readAt || readAt < c.last_message_at)),
     unread_count: extra?.unread ?? 0,
@@ -86,12 +112,21 @@ Deno.serve(async (req: Request) => {
   if (origin && !ALLOWED_ORIGINS.includes(origin)) return out({ error: "origin_not_allowed" }, 403);
 
   const db: Db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  // deno-lint-ignore no-explicit-any
+  let b: any = null;
+  if (req.method === "POST") b = await req.json().catch(() => null);
+  // Tâche planifiée appelée par la base (secret gardé dans kindayz_settings), sans utilisateur connecté.
+  if (b && typeof b.hook === "string") {
+    const { data: cfg } = await db.from("kindayz_settings").select("secret").eq("name", "followup_hook").maybeSingle();
+    if (!cfg?.secret || cfg.secret.length !== b.hook.length || cfg.secret !== b.hook) return out({ error: "forbidden" }, 403);
+    return out({ ok: true, sent: await followups(db) }, 200);
+  }
   const jwt = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
   const { data: auth } = jwt ? await db.auth.getUser(jwt) : { data: { user: null } };
   const me: string | undefined = auth?.user?.id;
   if (!me) return out({ error: "auth_required" }, 401);
 
-  const SELECT = "*, kindayz_cv(intention,relation,genre)";
+  const SELECT = "*, kindayz_cv(intention,relation,genre,passions,city)";
   const mineOnly = `visitor_id.eq.${me},owner_id.eq.${me}`;
 
   try {
@@ -133,7 +168,7 @@ Deno.serve(async (req: Request) => {
     }
 
     if (req.method !== "POST") throw new Failure(405, "method_not_allowed");
-    const b = await req.json().catch(() => { throw new Failure(400, "invalid_input"); });
+    if (!b) throw new Failure(400, "invalid_input");
     const now = new Date();
 
     const since10 = new Date(now.getTime() - 10 * 60 * 1000).toISOString();
@@ -147,18 +182,22 @@ Deno.serve(async (req: Request) => {
       const { data: cv } = await db.from("kindayz_cv").select("id,owner_id,status,is_hidden,validation_status,contact_mode,subject_user_id").eq("id", b.cv_id).maybeSingle();
       if (!cv || cv.status !== "paid" || cv.is_hidden || cv.validation_status === "declined") throw new Failure(404, "cv_not_found");
       // Contact direct choisi par la personne présentée : c'est elle qui reçoit. Sinon, son proche fait l'intermédiaire.
-      const direct = cv.contact_mode === "direct" && !!cv.subject_user_id;
+      // Le visiteur choisit : le proche (toujours possible) ou la personne elle-même (si elle l'a accepté).
+      const canDirect = cv.contact_mode === "direct" && !!cv.subject_user_id;
+      const direct = b.to === "author" ? false : b.to === "subject" ? true : canDirect;
+      if (direct && !canDirect) throw new Failure(409, "direct_unavailable");
+      const city = typeof b.city === "string" && b.city.trim() ? clean(b.city, 60, "invalid_city") : null;
       const recipient: string | null = direct ? cv.subject_user_id : cv.owner_id;
       if (!recipient) throw new Failure(409, "no_recipient");
-      if (cv.owner_id === me || recipient === me) throw new Failure(409, "own_cv");
+      if (cv.owner_id === me || recipient === me || cv.subject_user_id === me) throw new Failure(409, "own_cv");
 
-      let { data: conv } = await db.from("kindayz_conversations").select("id,closed_at").eq("cv_id", cv.id).eq("visitor_id", me).maybeSingle();
+      let { data: conv } = await db.from("kindayz_conversations").select("id,closed_at").eq("cv_id", cv.id).eq("visitor_id", me).eq("to_subject", direct).maybeSingle();
       if (conv?.closed_at) throw new Failure(409, "closed");
       if (!conv) {
         const dayAgo = new Date(now.getTime() - 86400000).toISOString();
         const { count } = await db.from("kindayz_conversations").select("id", { count: "exact", head: true }).eq("visitor_id", me).gte("created_at", dayAgo);
         if ((count ?? 0) >= MAX_NEW_PER_DAY) throw new Failure(429, "too_many_conversations");
-        const ins = await db.from("kindayz_conversations").insert({ cv_id: cv.id, visitor_id: me, owner_id: recipient, visitor_name: name, to_subject: direct }).select("id,closed_at").single();
+        const ins = await db.from("kindayz_conversations").insert({ cv_id: cv.id, visitor_id: me, owner_id: recipient, visitor_name: name, to_subject: direct, visitor_city: city }).select("id,closed_at").single();
         if (ins.error || !ins.data) throw new Failure(500, "storage_failed");
         conv = ins.data;
       }
@@ -170,6 +209,19 @@ Deno.serve(async (req: Request) => {
       const { data: upd } = await db.from("kindayz_conversations").update({ closed_at: now.toISOString(), closed_by: me }).eq("id", b.conversation_id).or(mineOnly).is("closed_at", null).select("id");
       if (!upd?.length) throw new Failure(404, "not_found");
       return out({ closed: true }, 200);
+    } else if (b.action === "outcome") {
+      // Suivi déclaré par les personnes elles-mêmes : on ne lit jamais les messages pour le deviner.
+      if (typeof b.conversation_id !== "string" || !UUID_RE.test(b.conversation_id) || !["elsewhere", "no_match", "met"].includes(b.outcome)) throw new Failure(400, "invalid_input");
+      const { data: c } = await db.from("kindayz_conversations").select("id,kindayz_cv(intention)").eq("id", b.conversation_id).or(mineOnly).maybeSingle();
+      if (!c) throw new Failure(404, "not_found");
+      await db.from("kindayz_conversations").update({ outcome: b.outcome, outcome_at: now.toISOString(), outcome_by: me }).eq("id", c.id);
+      await db.from("kindayz_outcomes").insert({ kind: "conversation", reason: b.outcome, intention: c.kindayz_cv?.intention ?? null });
+      return out({ outcome: b.outcome }, 200);
+    } else if (b.action === "city") {
+      if (typeof b.conversation_id !== "string" || !UUID_RE.test(b.conversation_id)) throw new Failure(400, "invalid_input");
+      const { data: upd } = await db.from("kindayz_conversations").update({ visitor_city: clean(b.city, 60, "invalid_city") }).eq("id", b.conversation_id).eq("visitor_id", me).select("id");
+      if (!upd?.length) throw new Failure(404, "not_found");
+      return out({ ok: true }, 200);
     } else if (b.action !== "send") {
       throw new Failure(400, "invalid_input");
     }

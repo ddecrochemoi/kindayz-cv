@@ -3,6 +3,18 @@
 (function () {
   const Z = {"hongkong": {"z": [[22.0, 32.1, 72.0, 8.0], [22.0, 45.5, 72.0, 8.3], [22.0, 59.2, 72.0, 8.0], [22.0, 72.6, 72.0, 9.4]]}, "italien": {"z": [[29.3, 33.3, 64.7, 8.3], [29.3, 46.9, 64.7, 9.7], [29.3, 62.0, 64.7, 8.3], [29.3, 75.7, 64.7, 10.4]], "c": 1}, "jazz": {"z": [[24.0, 25.0, 52.0, 10.4], [24.0, 41.0, 52.0, 9.7], [24.0, 56.4, 52.0, 9.9], [24.0, 71.9, 52.0, 7.8]]}, "manga": {"z": [[16.0, 29.2, 71.3, 9.9], [16.0, 44.6, 71.3, 9.2], [16.0, 59.0, 71.3, 9.2], [16.0, 73.3, 59.0, 5.9]]}, "miami": {"z": [[15.3, 38.9, 68.0, 5.9], [15.3, 49.1, 68.0, 5.9], [15.3, 59.2, 68.0, 5.4], [15.3, 68.9, 68.0, 8.5]]}, "notting": {"z": [[33.3, 27.8, 46.0, 8.7], [33.3, 41.5, 46.0, 9.0], [33.3, 55.4, 46.0, 7.8], [33.3, 67.9, 46.0, 13.4]]}, "nouvelle": {"z": [[18.0, 30.7, 60.7, 9.9], [18.0, 46.7, 60.7, 9.0], [18.0, 61.8, 60.7, 8.5], [18.0, 76.4, 60.7, 13.2]]}, "paris": {"z": [[21.3, 28.3, 58.7, 9.0], [21.3, 42.2, 58.7, 9.2], [21.3, 56.4, 58.7, 9.0], [21.3, 70.3, 52.7, 13.4]]}, "pastel": {"z": [[20.7, 29.7, 59.3, 8.7], [20.7, 43.4, 59.3, 8.7], [20.7, 57.1, 59.3, 8.7], [20.7, 70.8, 59.3, 9.9]], "c": 1}, "pop": {"z": [[14.7, 29.7, 62.7, 9.9], [14.7, 46.2, 62.7, 9.0], [14.7, 61.8, 62.7, 8.3], [14.7, 76.4, 62.7, 6.1]]}, "road": {"z": [[23.3, 26.2, 60.0, 9.7], [23.3, 41.3, 60.0, 9.7], [23.3, 56.4, 60.0, 8.7], [23.3, 70.5, 56.7, 9.2]]}};
   const KEYS = ['caractere', 'passions', 'defaut', 'souvenir'];
+  // Le carré « QR CODE » imprimé sur chaque affiche : gauche, haut, côté (en pourcentage de la largeur pour le côté).
+  const QR = {"hongkong": [3.2, 85.8, 16.0], "italien": [2.5, 87.1, 15.7], "jazz": [3.3, 85.4, 16.7], "manga": [2.3, 81.4, 19.0], "miami": [14.3, 78.1, 16.0], "notting": [3.5, 84.2, 17.7], "nouvelle": [2.7, 87.5, 15.0], "paris": [3.2, 84.0, 18.7], "pastel": [2.7, 84.7, 16.7], "pop": [2.0, 84.9, 18.3], "road": [5.8, 80.4, 19.0]};
+  // Un vrai QR code, dessiné dans un canevas (bibliothèque qrcode-generator, chargée avant ce fichier).
+  function qrCanvas(url, size) {
+    if (!window.qrcode) return null;
+    const q = qrcode(0, 'M'); q.addData(url); q.make();
+    const n = q.getModuleCount(), quiet = 2, cell = Math.max(1, Math.floor(size / (n + quiet * 2))), side = cell * (n + quiet * 2);
+    const c = document.createElement('canvas'); c.width = c.height = side;
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, side, side); g.fillStyle = '#2a1a1f';
+    for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) g.fillRect((k + quiet) * cell, (r + quiet) * cell, cell, cell);
+    return c;
+  }
   // La taille du texte suit la largeur de l'affiche ; un texte long rétrécit, puis se termine par « … ».
   function fit(box) {
     const w = box.clientWidth; if (!w) return;
@@ -17,7 +29,7 @@
     box.classList.toggle('has-cut', !!box.querySelector('.pz.cut'));
   }
   const watch = 'ResizeObserver' in window ? new ResizeObserver((list) => list.forEach((e) => fit(e.target))) : null;
-  function poster(file, fields, placeholders) {
+  function poster(file, fields, placeholders, url) {
     const def = Z[file]; if (!def) return null;
     const box = document.createElement('div'); box.className = 'poster' + (def.c ? ' center' : '');
     const img = document.createElement('img'); img.src = '/templates/' + file + '.webp'; img.alt = ''; img.width = 800; img.height = 1131;
@@ -29,8 +41,38 @@
       if (t) z.textContent = t; else if (placeholders && placeholders[i]) { z.textContent = placeholders[i]; z.classList.add('ph'); }
       box.append(z);
     });
+    const spot = QR[file], code = url && spot ? qrCanvas(url, 240) : null;
+    if (code) {
+      const q = document.createElement('div'); q.className = 'pq'; q.title = 'Scannez pour ouvrir ce CV';
+      q.style.left = spot[0] + '%'; q.style.top = spot[1] + '%'; q.style.width = spot[2] + '%';
+      q.append(code); box.append(q);
+    }
     if (watch) watch.observe(box); else setTimeout(() => fit(box), 0);
     return box;
   }
-  window.KindayzGabarits = { poster: poster, has: (file) => !!Z[file], fit: fit };
+  // L'affiche en image (PNG), texte et QR code compris, pour la partager hors du site.
+  async function image(file, fields, url) {
+    const def = Z[file]; if (!def) return null;
+    const img = new Image(); img.src = '/templates/' + file + '.webp'; await img.decode();
+    try { await document.fonts.load('500 40px "DM Sans"'); } catch (e) {}
+    const W = 1600, H = Math.round(W * 1131 / 800), c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d'); g.drawImage(img, 0, 0, W, H); g.fillStyle = '#2a1a1f'; g.textBaseline = 'top';
+    def.z.forEach((r, i) => {
+      const t = ((fields && fields[KEYS[i]]) || '').trim(); if (!t) return;
+      const x = r[0] / 100 * W, y = r[1] / 100 * H, w = r[2] / 100 * W, h = r[3] / 100 * H;
+      let fs = W * 0.037, lines = [];
+      const wrap = () => { g.font = '500 ' + fs + 'px "DM Sans", sans-serif'; lines = []; let line = '';
+        t.split(/\s+/).forEach((word) => { const next = line ? line + ' ' + word : word; if (g.measureText(next).width > w && line) { lines.push(line); line = word; } else line = next; });
+        if (line) lines.push(line); };
+      wrap(); while (lines.length * fs * 1.22 > h && fs > W * 0.023) { fs -= 0.8; wrap(); }
+      const max = Math.max(1, Math.floor(h / (fs * 1.22)));
+      if (lines.length > max) { lines = lines.slice(0, max); let last = lines[max - 1]; while (last && g.measureText(last + '…').width > w) last = last.slice(0, -1); lines[max - 1] = last.trimEnd() + '…'; }
+      g.textAlign = def.c ? 'center' : 'left';
+      lines.forEach((l, k) => g.fillText(l, def.c ? x + w / 2 : x, y + k * fs * 1.22));
+    });
+    const spot = QR[file], code = url && spot ? qrCanvas(url, 520) : null;
+    if (code) { const s = spot[2] / 100 * W; g.drawImage(code, spot[0] / 100 * W, spot[1] / 100 * H, s, s); }
+    return new Promise((done) => c.toBlob(done, 'image/png'));
+  }
+  window.KindayzGabarits = { poster: poster, image: image, has: (file) => !!Z[file], fit: fit };
 })();

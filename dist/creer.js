@@ -66,7 +66,7 @@
   function recap() {
     const res = document.querySelector('#result'); const old = res.querySelector('.preview-full'); if (old) old.remove();
     const dl = el('dl'), f = she();
-    [['Intention', val('intention')], ['Vous êtes', val('relation')], ['Son caractère', val('caractere')], [f ? 'Ce qu’elle aime' : 'Ce qu’il aime', val('passions')], ['Un souvenir', val('souvenir')], ['Son petit défaut', val('defaut')], ['Gabarit', val('gabarit')], ['Validation demandée à', val('courriel')], ['Signé (pour elle seulement)', val('courriel') ? val('prenom_auteur') : '']]
+    [['Intention', val('intention')], ['Vous êtes', val('relation')], ['Sur le CV', val('initiale').toUpperCase() + '. · ' + val('ville')], ['Son caractère', val('caractere')], [f ? 'Ce qu’elle aime' : 'Ce qu’il aime', val('passions')], ['Un souvenir', val('souvenir')], ['Son petit défaut', val('defaut')], ['Gabarit', val('gabarit')], ['Validation demandée à', val('courriel')], ['Signé (pour elle seulement)', val('courriel') ? val('prenom_auteur') : '']]
       .forEach(([l, v]) => { if (v) dl.append(el('dt', { textContent: l }), el('dd', { textContent: v })); });
     res.querySelector('.sub').after(el('div', { className: 'preview-full' }, [dl]));
   }
@@ -76,6 +76,8 @@
     err.hidden = true;
     if (n === 1 && !val('intention')) return fail('Choisissez le type de rencontre.');
     if (n === 2 && !val('genre')) return fail('Indiquez qui vous présentez.');
+    if (n === 2 && !/\p{L}/u.test(val('initiale'))) return fail('Indiquez la première lettre de son prénom.');
+    if (n === 2 && val('ville').length < 2) return fail('Indiquez sa ville.');
     if (n === 2 && !val('relation')) return fail('Indiquez votre lien avec la personne.');
     if (n === 3 && val('caractere').length < 10) return fail('Écrivez au moins une phrase sur son caractère.');
     if (n === 4 && val('passions').length < 5) return fail('Écrivez au moins quelques mots sur ce qu’elle ou il aime.');

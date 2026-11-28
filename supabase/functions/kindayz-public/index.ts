@@ -20,18 +20,22 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "GET") return out({ error: "method_not_allowed" }, 405);
 
   const params = new URL(req.url).searchParams;
+  // ?cv=<id> : un seul CV (page du CV, ouverte par son QR code) ; sinon la liste d'un univers.
+  const one = params.get("cv") ?? "";
+  if (one && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(one)) return out({ error: "not_found" }, 404);
   const intention = INTENTIONS[params.get("intention") ?? ""];
-  if (!intention) return out({ error: "invalid_input" }, 400);
+  if (!one && !intention) return out({ error: "invalid_input" }, 400);
   // Les CV payés en mode test ne sont visibles qu'avec ?test=1 (phase de mise au point).
   const test = params.get("test") === "1";
 
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-  const { data, error } = await db.from("kindayz_cv")
-    .select("id,genre,relation,caractere,passions,souvenir,defaut,gabarit,validation_status,contact_mode,subject_user_id,paid_at")
-    .eq("status", "paid").eq("is_hidden", false).eq("intention", intention).eq("livemode", !test)
-    .neq("validation_status", "declined")
-    .order("paid_at", { ascending: false }).limit(200);
+  let q = db.from("kindayz_cv")
+    .select("id,intention,genre,relation,caractere,passions,souvenir,defaut,gabarit,validation_status,contact_mode,subject_user_id,paid_at,initial,city,first_name")
+    .eq("status", "paid").eq("is_hidden", false).neq("validation_status", "declined");
+  q = one ? q.eq("id", one) : q.eq("intention", intention).eq("livemode", !test);
+  const { data, error } = await q.order("paid_at", { ascending: false }).limit(200);
   if (error) return out({ error: "storage_failed" }, 500);
+  if (one && !data?.length) return out({ error: "not_found" }, 404);
 
   // Ajouts des proches, uniquement ceux que l'auteur a acceptés.
   const extra: Record<string, { relation: string; body: string }[]> = {};
@@ -52,6 +56,10 @@ Deno.serve(async (req: Request) => {
     test,
     cvs: (data ?? []).map((c) => ({
       id: c.id,
+      intention: c.intention === "Rencontre amicale" ? "amitie" : "amour",
+      // Le prénom n'apparaît que si la personne présentée l'a décidé ; sinon son initiale.
+      name: c.first_name ?? (c.initial ? c.initial + "." : null),
+      city: c.city ?? null,
       genre: c.genre === "Une femme" ? "f" : "m",
       relation: c.relation,
       caractere: c.caractere,

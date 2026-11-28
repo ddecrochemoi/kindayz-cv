@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NUoohhg/cLKCHkknOUNfrVRnp9JxizYsfoEMLDdvVzk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://dqzbblsexdvgnycidbtb.supabase.co; connect-src 'self' https://dqzbblsexdvgnycidbtb.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#311321"><script src="/guard.js"></script><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>Kindayz — Votre portrait</title>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yW6fKdLVlkqAKU3CP+jXwfDLtGXcbye6AS5x73Dj9Vo='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://dqzbblsexdvgnycidbtb.supabase.co; connect-src 'self' https://dqzbblsexdvgnycidbtb.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#311321"><script src="/guard.js"></script><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>Kindayz — Votre portrait</title>
 <link rel="stylesheet" href="/kindayz-auth.css">
 <style>@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=DM+Serif+Display:ital@0;1&family=Quicksand:wght@700&display=swap');
 [hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:#faf5f0;color:#381c29;font:16px/1.6 'DM Sans',sans-serif}
@@ -9,7 +9,7 @@ dl{margin:0}dt{font:700 12px/1.4 'DM Sans',sans-serif;color:#a0506a;margin-top:1
 .opts{display:grid;gap:10px;margin-top:12px}.opt{cursor:pointer;text-align:left;background:#fff;border:2px solid #ead9da;border-radius:16px;padding:14px 16px;font:500 16px/1.4 'DM Sans',sans-serif;color:#381c29}
 .opt small{display:block;color:#8b6b72;font-weight:400;font-size:14px}.opt[aria-pressed=true]{border-color:#59263b;background:#fdf3f5}.opt:disabled{opacity:.6;cursor:default}
 textarea{width:100%;min-height:90px;margin-top:10px;padding:13px 14px;border:1.5px solid #d9c3c6;border-radius:14px;font:16px/1.5 'DM Sans',sans-serif;color:#381c29;resize:vertical}
-.btn{cursor:pointer;border:0;border-radius:50px;padding:13px 22px;background:#59263b;color:#fff;font:700 15px 'DM Sans',sans-serif;margin-top:10px}.btn:disabled{opacity:.5}
+.btn{cursor:pointer;border:0;border-radius:50px;padding:13px 22px;background:#59263b;color:#fff;font:700 15px 'DM Sans',sans-serif;margin-top:10px}.btn:disabled{opacity:.5}.btn.ghost{background:#fff;color:#59263b;border:2px solid #ead9da}input[type=text],select{width:100%;margin-top:6px;padding:13px 14px;border:1.5px solid #d9c3c6;border-radius:14px;font:16px 'DM Sans',sans-serif;color:#381c29;background:#fff}
 .state{font-size:14px;margin:10px 0 0;color:#24552f}.state.err{color:#8a3b3b}.notice{background:#fff1da;border-radius:12px;padding:13px 16px;color:#6e4d32;font-size:14px}</style></head>
 <body><div class="top"><a class="logo" href="/">kindayz</a></div>
 <main><h1 id="title">Chargement de votre portrait…</h1><p id="intro" class="muted"></p>
@@ -27,6 +27,12 @@ textarea{width:100%;min-height:90px;margin-top:10px;padding:13px 14px;border:1.5
 <div class="card" id="s-correction" hidden><h2>Quelque chose à changer ?</h2><p class="muted">Vous ne pouvez pas réécrire le portrait vous-même : il reste le regard d’un proche. Mais vous pouvez lui demander une correction.</p>
 <textarea id="correction" maxlength="600" placeholder="Par exemple : « Je préfère qu’on ne parle pas de mon travail. »"></textarea>
 <button class="btn" type="button" id="send-correction">Demander cette correction</button><p class="state" id="st-correction" role="status"></p></div>
+
+<div class="card" id="s-name" hidden><h2>Votre prénom ou votre initiale ?</h2><p class="muted" id="name-note"></p>
+<input type="text" id="prenom" maxlength="30" placeholder="Votre prénom" autocomplete="given-name"><button class="btn" type="button" id="save-name">Afficher mon prénom</button> <button class="btn ghost" type="button" id="clear-name" hidden>Revenir à l’initiale</button><p class="state" id="st-name" role="status"></p></div>
+
+<div class="card" id="s-pause" hidden><h2 id="pause-title">Mettre mon portrait en pause</h2><p class="muted" id="pause-note"></p>
+<select id="pause-reason" aria-label="Raison de la pause"><option value="break">Je fais une pause</option><option value="met_kindayz">J’ai rencontré quelqu’un grâce à Kindayz</option><option value="met_elsewhere">J’ai rencontré quelqu’un ailleurs</option><option value="other">Autre raison</option></select><button class="btn" type="button" id="toggle-pause"></button><p class="state" id="st-pause" role="status"></p></div>
 
 <p class="muted" id="foot" hidden>Vous pouvez revenir sur cette page à tout moment avec le même lien pour changer d’avis. Ce lien est personnel : ne le transférez pas.</p>
 <p class="notice" id="test" hidden>Mode test : aucun portrait n’est publié.</p></main>
@@ -56,7 +62,14 @@ textarea{width:100%;min-height:90px;margin-top:10px;padding:13px 14px;border:1.5
         if(f.kind==='image'){const i=document.createElement('img');i.src=f.url||'';i.alt='Photo jointe';a.append(i)}else{a.className='doc';a.textContent=(f.kind==='pdf'?'PDF':'Présentation')+' · '+f.name}box.append(a)});
       dd.append(box);cv.append(dt,dd);
       $('#anon').textContent='Le texte est anonyme : ni nom, ni coordonnées. Tant que vous n’avez pas dit oui, les visiteurs ne voient les photos que floutées et les documents restent verrouillés.'}
-    ['#portrait','#s-portrait','#s-contact','#s-correction','#foot'].forEach(s=>$(s).hidden=false);$('#test').hidden=!data.test;
+    ['#portrait','#s-portrait','#s-contact','#s-correction','#s-name','#s-pause','#foot'].forEach(s=>$(s).hidden=false);
+    // Prénom : par défaut seule l'initiale apparaît ; la personne décide d'en montrer plus.
+    $('#name-note').textContent=data.first_name?'Votre prénom « '+data.first_name+' » est affiché sur le portrait.':'Pour garder le mystère, le portrait n’affiche que '+(data.initial?'votre initiale « '+data.initial+'. »':'une initiale')+'. Vous pouvez choisir d’afficher votre prénom.';
+    $('#clear-name').hidden=!data.first_name;
+    // Pause : vous seul(e) pouvez retirer le portrait du site un moment, et le remettre.
+    $('#pause-title').textContent=data.paused?'Votre portrait est en pause':'Mettre mon portrait en pause';
+    $('#pause-note').textContent=data.paused?'Il n’apparaît plus sur Kindayz et personne ne peut commencer un nouvel échange. Rien n’est supprimé.':'Il disparaît du site tout de suite ; rien n’est supprimé et vous pourrez le remettre en ligne avec ce même lien. Dites-nous pourquoi, cela nous aide.';
+    $('#pause-reason').hidden=data.paused;$('#toggle-pause').textContent=data.paused?'Remettre mon portrait en ligne':'Mettre en pause';$('#test').hidden=!data.test;
     $('#via-label').textContent=(a.name?a.name:'Mon proche')+' fait l’intermédiaire';
     all('[data-portrait]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.portrait==='approve'&&data.validation==='validated')||(b.dataset.portrait==='refuse'&&data.validation==='declined')));
     all('[data-contact]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.contact===(data.contact==='direct'&&data.linked?'direct':'via_author')));
@@ -88,6 +101,9 @@ textarea{width:100%;min-height:90px;margin-top:10px;padding:13px 14px;border:1.5
     if(b.dataset.contact==='direct'){chooseDirect();return}
     wantDirect=false;$('#auth-box').hidden=true;say('#st-contact','Enregistrement…');if(await post({contact:'via_author'},'#st-contact'))say('#st-contact','C’est noté : votre proche fait l’intermédiaire.');
   }));
+  $('#save-name').addEventListener('click',async()=>{const p=$('#prenom').value.trim();if(!p){say('#st-name','Écrivez votre prénom.',true);return}say('#st-name','Enregistrement…');if(await post({prenom:p},'#st-name')){$('#prenom').value='';say('#st-name','C’est noté : votre prénom est affiché.')}});
+  $('#clear-name').addEventListener('click',async()=>{say('#st-name','Enregistrement…');if(await post({prenom:''},'#st-name'))say('#st-name','C’est noté : seule votre initiale apparaît.')});
+  $('#toggle-pause').addEventListener('click',async()=>{const pause=!data.paused;say('#st-pause','Enregistrement…');if(await post(pause?{pause:true,reason:$('#pause-reason').value}:{pause:false},'#st-pause'))say('#st-pause',pause?'Votre portrait est en pause.':'Votre portrait est de nouveau en ligne.')});
   $('#send-correction').addEventListener('click',async()=>{
     const t=$('#correction').value.trim();if(!t){say('#st-correction','Écrivez ce que vous souhaitez changer.',true);return}
     say('#st-correction','Envoi…');if(await post({correction:t},'#st-correction')){$('#correction').value='';say('#st-correction','Votre demande a été transmise à votre proche.')}

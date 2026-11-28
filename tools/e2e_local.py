@@ -104,7 +104,7 @@ def main():
     code, j = call("GET", FN + "/kindayz-public?intention=amour")
     pub = [c for c in j.get("cvs", []) if c["id"] == cv_id] if code == 200 else []
     check("le CV apparaît dans la liste publique", len(pub) == 1, (code, j))
-    check("la liste publique n'expose ni e-mail ni compte ni prénom", pub and set(pub[0]) == {"id", "genre", "relation", "caractere", "passions", "souvenir", "defaut", "gabarit", "validated", "direct", "contributions", "pieces"} and "Claire" not in json.dumps(pub), pub[:1])
+    check("la liste publique n'expose ni e-mail ni compte ni prénom", pub and set(pub[0]) == {"id", "genre", "relation", "caractere", "passions", "souvenir", "defaut", "gabarit", "validated", "direct", "contributions", "pieces", "intention", "name", "city"} and "Claire" not in json.dumps(pub), pub[:1])
     check("absent de la liste amitié", cv_id not in [c["id"] for c in call("GET", FN + "/kindayz-public?intention=amitie")[1].get("cvs", [])])
 
     print("== Validation par la personne présentée")
@@ -353,6 +353,56 @@ def main():
     check("l'éditeur supprime un fichier", code == 200 and len(j["pieces"]) == 5 and piece(did)[0] == 404)
     check("fichier d'un autre CV non supprimable par ce lien", call("POST", M, body={"jeton": mt, "action": "remove_piece", "piece_id": "00000000-0000-4000-8000-000000000000"})[0] == 404)
     check("un utilisateur connecté ne lit pas les réglages internes", call("GET", f"{API}/rest/v1/kindayz_settings?select=*", token=A, headers={"apikey": ANON}, origin=None)[0] in (401, 403))
+
+    print("== Initiale, ville, choix du destinataire, pause et suivi")
+    CK = FN + "/kindayz-checkout"; MS = FN + "/kindayz-messages"
+    G, g_id, _ = signup("auteur2"); Q, q_id, _ = signup("personne2"); W1, w_id, _ = signup("visiteur2")
+    code, j = call("POST", CK, G, cv_body(code_promo="KINDAYZ27", courriel="personne2@example.test", initiale="claire", ville="  Brest ", relation="Son ami", genre="Un homme"))
+    check("CV créé avec une initiale et une ville", code == 200 and j.get("free") is True, (code, j))
+    g_cv = call("GET", ACC, G)[1]["cvs"][0]
+    check("l'auteur retrouve l'initiale (une lettre) et la ville", g_cv["initial"] == "C" and g_cv["city"] == "Brest", (g_cv.get("initial"), g_cv.get("city")))
+    gid = g_cv["id"]; gt = db("GET", f"kindayz_cv?id=eq.{gid}&select=validation_token")[1][0]["validation_token"]
+    code, one = call("GET", FN + "/kindayz-public?cv=" + gid)
+    check("page d'un CV : un seul CV, avec initiale et ville", code == 200 and len(one["cvs"]) == 1 and one["cvs"][0]["name"] == "C." and one["cvs"][0]["city"] == "Brest" and one["cvs"][0]["intention"] == "amour", (code, one))
+    check("page d'un CV inconnu → 404", call("GET", FN + "/kindayz-public?cv=00000000-0000-4000-8000-000000000000")[0] == 404)
+    check("le CV seul n'expose ni e-mail ni compte", "@" not in json.dumps(one) and "owner" not in json.dumps(one) and "first_name" not in json.dumps(one))
+    first = {"action": "start", "cv_id": gid, "name": "Léa", "body": "Bonjour, ce portrait m'a touchée."}
+    check("écrire à la personne avant son accord → refusé", call("POST", MS, W1, dict(first, to="subject"))[1].get("error") == "direct_unavailable")
+    code, j = call("POST", MS, W1, dict(first, to="author", city="Quimper")); conv_a = j.get("conversation_id")
+    check("le visiteur écrit au proche", code == 200 and conv_a, (code, j))
+    call("POST", V, Q, {"token": gt, "portrait": "approve"}); call("POST", V, Q, {"token": gt, "contact": "direct"})
+    code, j = call("POST", MS, W1, dict(first, to="subject")); conv_s = j.get("conversation_id")
+    check("après l'accord, il peut aussi écrire à la personne : un second échange", code == 200 and conv_s and conv_s != conv_a, (code, j))
+    check("réécrire au proche retombe dans le premier échange", call("POST", MS, W1, dict(first, to="author"))[1].get("conversation_id") == conv_a)
+    mine = {c["id"]: c for c in call("GET", MS, W1)[1]["conversations"]}
+    check("le visiteur voit ses deux échanges, vers le proche et vers la personne", mine[conv_a]["to_subject"] is False and mine[conv_s]["to_subject"] is True and mine[conv_a]["visitor_city"] == "Quimper" and mine[conv_a]["cv"]["city"] == "Brest")
+    check("la personne reçoit l'échange direct, pas l'auteur", any(c["id"] == conv_s for c in call("GET", MS, Q)[1]["conversations"]) and not any(c["id"] == conv_s for c in call("GET", MS, G)[1]["conversations"]))
+    check("la personne ne peut pas écrire sur son propre CV", call("POST", MS, Q, dict(first, to="author"))[1].get("error") == "own_cv")
+    check("issue inconnue refusée", call("POST", MS, W1, {"action": "outcome", "conversation_id": conv_a, "outcome": "mariage"})[0] == 400)
+    check("un tiers ne peut pas déclarer l'issue d'un échange", call("POST", MS, C, {"action": "outcome", "conversation_id": conv_a, "outcome": "met"})[0] == 404)
+    check("le visiteur déclare « on continue ailleurs »", call("POST", MS, W1, {"action": "outcome", "conversation_id": conv_a, "outcome": "elsewhere"})[0] == 200)
+    check("l'issue est visible des deux côtés", [c for c in call("GET", MS, G)[1]["conversations"] if c["id"] == conv_a][0]["outcome"] == "elsewhere")
+    check("le visiteur corrige sa ville", call("POST", MS, W1, {"action": "city", "conversation_id": conv_a, "city": "Rennes"})[0] == 200 and call("POST", MS, G, {"action": "city", "conversation_id": conv_a, "city": "Paris"})[0] == 404)
+    check("relance refusée sans le secret de la base", call("POST", MS, body={"hook": "faux", "task": "followup"}, origin=None)[0] == 403)
+    code, j = call("POST", V, body={"token": gt, "prenom": "Corentin"})
+    check("la personne affiche son prénom", code == 200 and j["first_name"] == "Corentin" and call("GET", FN + "/kindayz-public?cv=" + gid)[1]["cvs"][0]["name"] == "Corentin")
+    call("POST", V, body={"token": gt, "prenom": ""})
+    check("…puis revient à l'initiale", call("GET", FN + "/kindayz-public?cv=" + gid)[1]["cvs"][0]["name"] == "C.")
+    code, j = call("POST", V, body={"token": gt, "pause": True, "reason": "met_kindayz"})
+    check("la personne met son portrait en pause", code == 200 and j["paused"] is True)
+    check("en pause : plus public, plus de nouvel échange", call("GET", FN + "/kindayz-public?cv=" + gid)[0] == 404 and call("POST", MS, C, dict(first, to="author"))[1].get("error") == "cv_not_found")
+    check("en pause : l'échange déjà ouvert continue", call("POST", MS, W1, {"action": "send", "conversation_id": conv_s, "body": "Toujours là ?"})[0] == 200)
+    check("en pause : l'offre de lancement reste consommée", call("POST", CK, G, cv_body(code_promo="KINDAYZ27"))[1].get("error") == "promo_already_used")
+    check("en pause : sa page reste accessible", call("GET", V + "?token=" + gt)[1].get("paused") is True)
+    code, j = call("POST", V, body={"token": gt, "pause": False})
+    check("elle le remet en ligne", code == 200 and j["paused"] is False and call("GET", FN + "/kindayz-public?cv=" + gid)[0] == 200)
+    stats = db("GET", "kindayz_outcomes?select=kind,reason")[1]
+    check("le suivi anonyme a noté la pause et l'issue de l'échange", {"kind": "pause", "reason": "met_kindayz"} in stats and {"kind": "conversation", "reason": "elsewhere"} in stats, stats)
+    check("un autre compte ne peut pas supprimer le CV", call("POST", ACC, B, {"action": "delete", "id": gid, "reason": "other"})[0] == 404)
+    check("l'auteur complète la ville d'un CV existant", call("POST", ACC, G, {"id": gid, "caractere": "Il écoute vraiment, et il répond.", "passions": "La voile.", "ville": "Lorient"})[1]["cv"]["city"] == "Lorient")
+    check("l'auteur supprime son CV", call("POST", ACC, G, {"action": "delete", "id": gid, "reason": "met_elsewhere"})[0] == 200)
+    check("CV supprimé : plus de page, plus d'échange, plus dans son espace", call("GET", FN + "/kindayz-public?cv=" + gid)[0] == 404 and not call("GET", MS, W1)[1]["conversations"] and not call("GET", ACC, G)[1]["cvs"])
+    check("un utilisateur connecté ne lit pas le suivi directement", call("GET", f"{API}/rest/v1/kindayz_outcomes?select=*", token=A, headers={"apikey": ANON}, origin=None)[0] in (401, 403))
 
     print("== Paiement : avis de Stripe (simulé, signé avec un secret local)")
     W = FN + "/kindayz-stripe-webhook"

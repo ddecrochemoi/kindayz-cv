@@ -1,0 +1,56 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-bZMZhINAppLmHRN8nz8vQMp7eXqfyPOQs+3mT8C74sI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://dqzbblsexdvgnycidbtb.supabase.co; connect-src 'self' https://dqzbblsexdvgnycidbtb.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#311321"><script src="/guard.js"></script><script src="/promo.js" defer></script><script src="/nav.js" defer></script><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Un CV Kindayz — raconté par ses proches</title>
+<meta name="description" content="Un portrait écrit par ses proches sur Kindayz, l’alternative aux applications de rencontre.">
+<meta property="og:title" content="Un CV Kindayz — raconté par ses proches"><meta property="og:description" content="Un portrait écrit par ses proches. Lisez-le, puis écrivez-lui."><meta property="og:image" content="https://kindayz.app/og-kindayz.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/pages.css"><link rel="stylesheet" href="/catalogue.css">
+<style>body{background:#faf5f0}.one{max-width:520px;margin:0 auto;padding:26px 18px 90px}.one h1{font:400 30px/1.2 'DM Serif Display',serif;color:var(--berry,#59263b);margin:0 0 6px}
+.one .lead{color:#8b6b72;margin:0 0 18px}.one .poster{border-radius:18px;box-shadow:0 18px 44px #5b29331f}.one .text-card{background:#fff;border:1px solid #ecdfe0;border-radius:18px;padding:22px}
+.one .text-card p,.one details p,.one .voices p{margin:0 0 10px;line-height:1.55}.one details{margin:14px 0}.one summary{cursor:pointer;font-weight:700;color:var(--berry,#59263b)}
+.one .acts{display:grid;gap:10px;margin:18px 0}.one .acts a,.one .acts button{cursor:pointer;display:block;text-align:center;border-radius:100px;padding:14px 18px;font:700 15px 'DM Sans',sans-serif;border:1.5px solid var(--berry,#59263b);background:#fff;color:var(--berry,#59263b);text-decoration:none}
+.one .acts .primary{background:var(--berry,#59263b);color:#fff}.one .acts small{display:block;font-weight:400;font-size:13px;opacity:.85}.one .note{font-size:13px;color:#8b6b72}.one .badges{margin:14px 0 6px}.top{background:#311321;padding:20px 24px}.logo{display:inline-flex;align-items:center;gap:.38em;color:#fff;text-decoration:none;font:700 26px 'Quicksand',sans-serif}.logo::before{content:'';width:1.5em;height:.96em;background:currentColor;-webkit-mask:url(/koala.svg) center/contain no-repeat;mask:url(/koala.svg) center/contain no-repeat}</style></head>
+<body><div class="top"><a class="logo" href="/">kindayz</a></div><main class="one" id="catalogue" data-kind="amour"><h1 id="title">Chargement du CV…</h1><p class="lead" id="lead"></p><div id="body"></div></main>
+<script src="/vendor/qrcode-generator-1.4.4.js"></script><script src="/gabarits.js"></script>
+<script>
+(async function(){
+  const API='https://dqzbblsexdvgnycidbtb.supabase.co/functions/v1/', GAB={'Miami':'miami','Notting Hill':'notting','Paris romantique':'paris','Voyage pastel':'pastel','Jazz club':'jazz','Road trip':'road','Pop art':'pop','Manga romantique':'manga','Nouvelle Vague':'nouvelle','Cinéma italien':'italien','Hong Kong':'hongkong'};
+  const $=s=>document.querySelector(s), el=(t,p,k)=>{const e=Object.assign(document.createElement(t),p||{});(k||[]).forEach(c=>e.append(c));return e};
+  const id=new URLSearchParams(location.search).get('id')||'', body=$('#body');
+  function gone(){$('#title').textContent='Ce CV n’est plus en ligne';$('#lead').textContent='Il a peut-être été mis en pause ou retiré.';body.replaceChildren(el('div',{className:'acts'},[el('a',{className:'primary',href:'/',textContent:'Découvrir d’autres portraits'})]))}
+  if(!/^[0-9a-f-]{36}$/.test(id)){gone();return}
+  let c;try{const r=await fetch(API+'kindayz-public?cv='+id);if(!r.ok){gone();return}c=(await r.json()).cvs[0]}catch(e){$('#title').textContent='Connexion impossible';$('#lead').textContent='Rechargez la page dans un instant.';return}
+  const she=c.genre==='f', url='https://kindayz.app/cv.html?id='+c.id, who=[c.name,c.city].filter(Boolean).join(', ');
+  $('#catalogue').dataset.kind=c.intention;
+  $('#title').textContent=who||(she?'Un portrait raconté par ses proches':'Une histoire racontée par ses proches');
+  const voices=c.contributions||[], signed=[c.relation.toLowerCase()].concat(voices.map(v=>v.relation.toLowerCase()));
+  $('#lead').textContent=(c.intention==='amitie'?'CV de l’amitié':'CV de l’amour')+' · '+(she?'présentée par ':'présenté par ')+(signed.length>1?signed.slice(0,-1).join(', ')+' et '+signed[signed.length-1]:signed[0]);
+  const paras=[c.caractere,(she?'Ce qu’elle aime : ':'Ce qu’il aime : ')+c.passions];if(c.souvenir)paras.push(c.souvenir);if(c.defaut)paras.push('Son petit défaut : '+c.defaut);
+  const fields={caractere:c.caractere,passions:c.passions,defaut:c.defaut,souvenir:c.souvenir}, file=GAB[c.gabarit]||'';
+  const art=file&&window.KindayzGabarits?KindayzGabarits.poster(file,fields,null,url):null;
+  if(art){const full=el('details',{},[el('summary',{textContent:'Lire le texte en entier'})]);paras.forEach(t=>full.append(el('p',{textContent:t})));body.append(art,full)}
+  else body.append(el('div',{className:'text-card'},paras.map(t=>el('p',{textContent:t}))));
+  const badges=el('div',{className:'badges'});if(c.validated)badges.append(el('span',{className:'badge-ok',textContent:'✓ Validé par la personne'}));if(voices.length)badges.append(el('span',{className:'badge-soft',textContent:(voices.length+1)+' voix'}));body.append(badges);
+  if(voices.length){const v=el('div',{className:'voices'});voices.forEach(x=>v.append(el('p',{textContent:x.relation+' ajoute : '+x.body})));body.append(v)}
+  // Photos et documents : floutés ou verrouillés tant que la personne n'a pas validé.
+  const files=c.pieces||[];
+  if(files.length){const box=el('div',{className:'pieces'}),F=API+'kindayz-files?piece=';
+    files.forEach(f=>{if(f.kind==='image'){const img=el('img',{src:F+f.id,alt:f.state==='open'?'Photo jointe':'Photo floutée',loading:'lazy'});box.append(f.state==='open'?el('a',{className:'piece',href:F+f.id,target:'_blank',rel:'noopener'},[img]):el('span',{className:'piece flou'},[img]))}
+      else{const tag=f.kind==='pdf'?'PDF':'Présentation';box.append(f.state==='open'?el('a',{className:'piece doc',href:F+f.id,textContent:tag+' · '+f.name}):el('span',{className:'piece doc locked',textContent:tag+' · visible après validation'}))}});
+    body.append(box);if(files.some(f=>f.state==='blurred'))body.append(el('p',{className:'pieces-note',textContent:'Photos floutées tant que la personne n’a pas validé son portrait.'}))}
+  // Écrire : toujours à son proche ; à la personne elle-même seulement si elle l'a accepté.
+  const acts=el('div',{className:'acts'}), write='/compte.html?ecrire='+c.id+'&a=';
+  if(c.direct)acts.append(el('a',{className:'primary',href:write+'personne'},[(she?'Lui écrire directement':'Lui écrire directement'),el('small',{textContent:(c.name||(she?'Elle':'Il'))+' a accepté de recevoir vos messages.'})]));
+  acts.append(el('a',{className:c.direct?'':'primary',href:write+'proche'},['Écrire à son proche',el('small',{textContent:c.direct?'Pour poser vos questions avant de lui parler.':'Son proche reçoit votre message et fait le lien.'})]));
+  if(art){
+    const dl=el('button',{type:'button',textContent:'Télécharger l’affiche'});
+    dl.addEventListener('click',async()=>{dl.disabled=true;dl.textContent='Préparation…';
+      try{const blob=await KindayzGabarits.image(file,fields,url),name='cv-kindayz.png',f=new File([blob],name,{type:'image/png'});
+        if(navigator.canShare&&navigator.canShare({files:[f]})&&matchMedia('(pointer:coarse)').matches)await navigator.share({files:[f],title:'Un CV Kindayz'});
+        else{const a=el('a',{href:URL.createObjectURL(blob),download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+      }catch(e){}
+      dl.disabled=false;dl.textContent='Télécharger l’affiche'});
+    acts.append(dl);
+  }
+  const share=el('button',{type:'button',textContent:'Copier le lien du CV'});
+  share.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(url);share.textContent='Lien copié'}catch(e){prompt('Lien du CV',url)}});
+  acts.append(share);body.append(acts,el('p',{className:'note',textContent:'La messagerie Kindayz est privée et anonyme : votre adresse e-mail n’est jamais communiquée.'}));
+})();
+</script></body></html>

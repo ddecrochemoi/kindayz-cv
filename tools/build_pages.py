@@ -216,7 +216,9 @@ PRIVACY = [
   ]),
   ("Quelles données collectons-nous ?", [
     "<strong>Votre compte.</strong> Votre adresse e-mail. Si vous vous connectez avec Google, nous recevons aussi votre nom et votre photo de profil Google ; nous ne recevons jamais votre mot de passe Google.",
-    "<strong>Les CV que vous créez.</strong> Le texte du portrait (caractère, goûts, souvenir, petit défaut), l’intention, votre lien avec la personne et le gabarit choisi.",
+    "<strong>Les CV que vous créez.</strong> Le texte du portrait (caractère, goûts, souvenir, petit défaut), l’intention, votre lien avec la personne, le gabarit choisi, l’initiale du prénom de la personne présentée et sa ville. Son prénom n’apparaît que si elle décide elle-même de l’afficher.",
+    "<strong>Votre ville</strong>, si vous l’indiquez en écrivant à quelqu’un : elle sert seulement à suggérer une idée de sortie dans l’échange.",
+    "<strong>Le suivi des échanges.</strong> Nous ne lisons pas vos messages. Nous vous demandons simplement, dans l’échange puis par un e-mail deux semaines plus tard, si vous continuez ailleurs, si vous vous êtes rencontrés ou si cela n’a pas pris. De même, quand un CV est mis en pause ou supprimé, nous en demandons la raison. Ces réponses sont conservées sans votre identité, pour mesurer si Kindayz est utile.",
     "<strong>Les photos et documents joints à un CV.</strong> Vous pouvez joindre jusqu’à six photos, PDF ou présentations. Les photos sont réenregistrées par nos soins : les informations cachées de l’appareil (date, modèle, position GPS) sont supprimées. Les fichiers sont conservés dans un espace privé.",
     "<strong>Les textes ajoutés par d’autres proches</strong> que vous invitez à compléter un CV, avec leur lien avec la personne présentée.",
     "<strong>Les messages</strong> échangés dans la messagerie de Kindayz.",
@@ -377,7 +379,7 @@ def catalogue_page(c):
 <div class="hero"><div class="crumb"><a href="/">Kindayz</a> › {e(c['h1'])}</div><h1>{e(c['h1'])}</h1><p class="lead">{e(c['lead'])}</p>
 <div class="switch"><a href="/{c['other'][0]}/">{e(c['other'][1])} →</a></div></div></header>
 <div class="cat" id="catalogue" data-kind="{c['kind']}">
-<div class="cat-tools"><label>Rechercher<input id="f-search" type="search" placeholder="Un loisir, une qualité…"></label><label>Portraits<select id="f-gender"><option value="tous">Tous</option><option value="f">Elles</option><option value="m">Ils</option></select></label></div>
+<div class="cat-tools"><label>Rechercher<input id="f-search" type="search" placeholder="Un loisir, une qualité…"></label><label>Portraits<select id="f-gender"><option value="tous">Tous</option><option value="f">Elles</option><option value="m">Ils</option></select></label><label hidden>Ville<select id="f-city"><option value="">Toutes</option></select></label></div>
 <div class="tabs" role="tablist"><button type="button" role="tab" data-view="swipe" aria-selected="true">Faire défiler</button><button type="button" role="tab" data-view="list">Tous les portraits</button><button type="button" role="tab" data-view="favs" id="t-favs">Mes favoris (0)</button></div>
 <p class="info" id="cat-info" aria-live="polite">Chargement des portraits…</p>
 <section id="p-swipe"><div class="deck" id="deck" tabindex="0" aria-label="Portraits, à faire défiler"></div>
@@ -388,7 +390,7 @@ def catalogue_page(c):
 <dialog class="cv" id="cv-dialog"><div class="in" id="cv-body"></div></dialog>
 </div>
 <footer><nav aria-label="Autres pages">{footer_links()}</nav>Kindayz, une marque de Becool Studio — les belles connexions commencent par un geste.</footer>
-{demo}<script src="/gabarits.js"></script><script src="/catalogue.js"></script></body></html>
+{demo}<script src="/vendor/qrcode-generator-1.4.4.js"></script><script src="/gabarits.js"></script><script src="/catalogue.js"></script></body></html>
 """
 
 def home_head():

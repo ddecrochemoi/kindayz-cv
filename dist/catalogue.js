@@ -13,7 +13,7 @@
   // Téléphone : on fait défiler les portraits un par un (swipe). Ordinateur : on les voit tous en grille.
   const PHONE = window.matchMedia('(max-width: 760px)').matches;
   let all = [], favs = load(FAV_KEY), view = PHONE ? 'swipe' : 'list';
-  const search = $('#f-search'), gender = $('#f-gender'), info = $('#cat-info');
+  const search = $('#f-search'), gender = $('#f-gender'), city = $('#f-city'), info = $('#cat-info');
   const deck = $('#deck'), grid = $('#grid'), favGrid = $('#favs');
 
   const GABARITS = { 'Miami': 'miami', 'Notting Hill': 'notting', 'Paris romantique': 'paris', 'Voyage pastel': 'pastel', 'Jazz club': 'jazz', 'Road trip': 'road', 'Pop art': 'pop', 'Manga romantique': 'manga', 'Nouvelle Vague': 'nouvelle', 'Cinéma italien': 'italien', 'Hong Kong': 'hongkong' };
@@ -47,7 +47,7 @@
     const others = voices.map((v) => v.relation.toLowerCase());
     const signed = [c.relation.toLowerCase()].concat(others);
     const authors = signed.length > 1 ? signed.slice(0, -1).join(', ') + ' et ' + signed[signed.length - 1] : signed[0];
-    return { id: 'cv-' + c.id, gender: c.genre, paras, author: (she ? 'Présentée par ' : 'Présenté par ') + authors, voices: voices.length + 1, validated: c.validated, direct: !!c.direct, files, fields: { caractere: c.caractere, passions: c.passions, defaut: c.defaut, souvenir: c.souvenir }, extra: voices.map((v) => v.relation + ' ajoute : ' + v.body), demo: false, art: GABARITS[c.gabarit] || '', hook: hook(c.caractere), defaut: c.defaut || '' };
+    return { id: 'cv-' + c.id, gender: c.genre, paras, author: (she ? 'Présentée par ' : 'Présenté par ') + authors, voices: voices.length + 1, validated: c.validated, direct: !!c.direct, files, name: c.name || '', city: c.city || '', url: 'https://kindayz.app/cv.html?id=' + c.id, fields: { caractere: c.caractere, passions: c.passions, defaut: c.defaut, souvenir: c.souvenir }, extra: voices.map((v) => v.relation + ' ajoute : ' + v.body), demo: false, art: GABARITS[c.gabarit] || '', hook: hook(c.caractere), defaut: c.defaut || '' };
   }
   function fromDemo(p) { return { id: 'ex-' + p.id, gender: p.gender, paras: p.paras, author: p.author, validated: false, demo: true, art: '', hook: hook(p.paras[0]), defaut: '' }; }
 
@@ -82,7 +82,8 @@
   }
   function filtered() {
     const q = search.value.trim().toLocaleLowerCase('fr');
-    return all.filter((p) => (gender.value === 'tous' || p.gender === gender.value) && (!q || [p.author, ...p.paras].join(' ').toLocaleLowerCase('fr').includes(q)));
+    const town = city ? city.value : '';
+    return all.filter((p) => (gender.value === 'tous' || p.gender === gender.value) && (!town || p.city === town) && (!q || [p.author, p.city || '', ...p.paras].join(' ').toLocaleLowerCase('fr').includes(q)));
   }
   function favButton(p) {
     const b = el('button', { type: 'button' });
@@ -91,20 +92,26 @@
     paint(); return b;
   }
   // L'affiche du gabarit, avec le texte du CV écrit dedans (rien si le CV n'a pas de gabarit illustré).
-  function poster(p) { return p.art && p.fields && window.KindayzGabarits ? KindayzGabarits.poster(p.art, p.fields) : null; }
+  function poster(p) { return p.art && p.fields && window.KindayzGabarits ? KindayzGabarits.poster(p.art, p.fields, null, p.url) : null; }
+  // « C., Brest · Présenté par son ami » : l'initiale (ou le prénom si la personne l'a décidé) et la ville.
+  function who(p) {
+    const id = [p.name, p.city].filter(Boolean).join(', ');
+    return el('p', { className: 'who' }, id ? [el('strong', { textContent: id }), ' · ' + p.author] : [p.author]);
+  }
+  function pageLink(p) { return p.url ? el('a', { textContent: 'Page du CV', href: '/cv.html?id=' + p.id.slice(3) }) : ''; }
   function open(p) {
     const d = $('#cv-dialog'), box = $('#cv-body'); box.replaceChildren();
     const art = poster(p);
     if (art) {
       const full = el('details', {}, [el('summary', { textContent: 'Lire le texte en entier' })]);
       p.paras.forEach((t) => full.append(el('p', { textContent: t })));
-      box.append(badges(p), art, el('p', { className: 'who', textContent: p.author }), full);
+      box.append(badges(p), art, who(p), full);
     } else {
-      box.append(badges(p), el('h2', { textContent: title(p) }), el('p', { className: 'who', textContent: p.author }));
+      box.append(badges(p), el('h2', { textContent: title(p) }), who(p));
       p.paras.forEach((t) => box.append(el('p', { textContent: t })));
     }
     box.append(pieces(p));
-    box.append(el('div', { className: 'card-actions' }, [chatLink(p), favButton(p), Object.assign(el('button', { type: 'button', textContent: 'Fermer' }), { onclick: () => d.close() })]));
+    box.append(el('div', { className: 'card-actions' }, [chatLink(p), favButton(p), pageLink(p), Object.assign(el('button', { type: 'button', textContent: 'Fermer' }), { onclick: () => d.close() })]));
     d.showModal();
   }
   function gridCard(p) {
@@ -112,9 +119,9 @@
     const art = poster(p);
     if (art) {
       art.addEventListener('click', () => open(p));
-      return el('article', { className: 'grid-card poster-card' }, [art, el('div', { className: 'card-main' }, [badges(p), el('p', { className: 'who', textContent: p.author }), el('div', { className: 'card-actions' }, [more, favButton(p), chatLink(p)])])]);
+      return el('article', { className: 'grid-card poster-card' }, [art, el('div', { className: 'card-main' }, [badges(p), who(p), el('div', { className: 'card-actions' }, [more, favButton(p), chatLink(p)])])]);
     }
-    const kids = [badges(p), el('h3', { textContent: title(p) }), el('p', { className: 'who', textContent: p.author })];
+    const kids = [badges(p), el('h3', { textContent: title(p) }), who(p)];
     if (p.defaut) kids.push(el('p', { className: 'chipline', textContent: 'Son petit défaut : ' + p.defaut }));
     kids.push(el('div', { className: 'card-actions' }, [more, favButton(p), chatLink(p)]));
     const card = el('article', { className: 'grid-card' }, [spine(p), el('div', { className: 'card-main' }, kids)]);
@@ -134,11 +141,11 @@
     if (art) {
       art.addEventListener('click', () => open(p));
       const extra = el('div', { className: 'body' }); (p.extra || []).forEach((t) => extra.append(el('p', { textContent: t }))); extra.append(pieces(p));
-      return el('article', { className: 'swipe-card poster-card' }, [art, el('div', { className: 'card-main' }, [badges(p), el('p', { className: 'who', textContent: p.author }), extra, el('div', { className: 'card-actions' }, [favButton(p), chatLink(p)])])]);
+      return el('article', { className: 'swipe-card poster-card' }, [art, el('div', { className: 'card-main' }, [badges(p), who(p), extra, el('div', { className: 'card-actions' }, [favButton(p), chatLink(p)])])]);
     }
     const body = el('div', { className: 'body' }); p.paras.forEach((t) => body.append(el('p', { textContent: t }))); body.append(pieces(p));
     const h = el('h3', { textContent: title(p) });
-    const card = el('article', { className: 'swipe-card' }, [spine(p), el('div', { className: 'card-main' }, [badges(p), h, el('p', { className: 'who', textContent: p.author }), body, el('div', { className: 'card-actions' }, [favButton(p), chatLink(p)])])]);
+    const card = el('article', { className: 'swipe-card' }, [spine(p), el('div', { className: 'card-main' }, [badges(p), h, who(p), body, el('div', { className: 'card-actions' }, [favButton(p), chatLink(p)])])]);
     h.addEventListener('click', () => open(p));
     return card;
   }
@@ -192,13 +199,16 @@
   try { localStorage.setItem('kindayz_dernier_univers', KIND); } catch (e) {}
   if (location.hash === '#favoris') view = 'favs';
   window.addEventListener('hashchange', () => { const want = location.hash === '#favoris' ? 'favs' : (view === 'favs' ? (PHONE ? 'swipe' : 'list') : view); if (want !== view) { view = want; render(); } });
-  [search, gender].forEach((i) => i.addEventListener('input', render));
+  [search, gender, city].forEach((i) => i && i.addEventListener('input', render));
   $('#cv-dialog').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
 
   (async function start() {
     let real = [];
     try { const r = await fetch(API + '?intention=' + KIND + (TEST ? '&test=1' : '')); if (r.ok) real = (await r.json()).cvs.map(fromServer); } catch (e) {}
     const demos = (KIND === 'amour' && typeof DEMO_PROFILES !== 'undefined') ? DEMO_PROFILES.map(fromDemo) : [];
-    all = real.concat(demos); render();
+    all = real.concat(demos);
+    // Le filtre « Ville » ne propose que les villes des CV publiés.
+    if (city) { const towns = [...new Set(real.map((p) => p.city).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr')); towns.forEach((t) => city.append(el('option', { value: t, textContent: t }))); city.closest('label').hidden = !towns.length; }
+    render();
   })();
 })();

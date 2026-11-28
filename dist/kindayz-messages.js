@@ -7,8 +7,16 @@
     closed: 'Cet échange est clos.', too_many_messages: 'Vous envoyez beaucoup de messages. Réessayez dans quelques minutes.',
     too_many_conversations: 'Vous avez commencé beaucoup d’échanges aujourd’hui. Réessayez demain.',
     invalid_message: 'Votre message est vide ou trop long (1000 caractères au maximum).', invalid_name: 'Indiquez un prénom ou un pseudo (40 caractères au maximum).',
+    direct_unavailable: 'Cette personne n’a pas encore accepté d’être contactée directement : écrivez d’abord à son proche.', invalid_city: 'Cette ville semble trop longue.',
     invalid_phone: 'Ce numéro ne semble pas valide.', confirm_share_required: 'Confirmez le partage de votre numéro.',
   };
+  // Idée de sortie, tirée des goûts racontés dans le portrait (jamais du contenu des messages).
+  const IDEAS = [[/rando|marche|montagne|balade|nature|v[ée]lo|course|sport|foot|yoga|natation|surf|voile/i, 'une balade ou une sortie au grand air'], [/cuisin|restau|gastro|p[âa]tiss|vin|manger|food/i, 'un bon restaurant, ou un marché à parcourir ensemble'],
+    [/cin[ée]|film|s[ée]rie/i, 'une séance de cinéma, puis un verre pour en parler'], [/musi|concert|chant|danse|guitare|piano|jazz/i, 'un concert ou une soirée musicale'], [/livre|lectur|polar|roman|manga/i, 'une librairie-café'],
+    [/expo|mus[ée]e|photo|peint|dessin/i, 'une exposition'], [/voyage|train|route/i, 'une escapade d’une journée'], [/jeu|pmu|quiz|cartes|[ée]checs/i, 'un bar à jeux']];
+  const OUTCOMES = { elsewhere: 'On continue ailleurs', met: 'On s’est rencontrés', no_match: 'Ça n’a pas pris' };
+  const idea = (text) => (IDEAS.find((i) => i[0].test(text || '')) || [0, 'un café en terrasse'])[1];
+  const sameTown = (a, b) => a && b && a.trim().toLocaleLowerCase('fr') === b.trim().toLocaleLowerCase('fr');
   const FILTERS = [['all', 'Tous'], ['received', 'Reçus'], ['sent', 'Envoyés'], ['closed', 'Clos']];
   const el = (tag, props, kids) => { const e = Object.assign(document.createElement(tag), props || {}); (kids || []).forEach((k) => e.append(k)); return e; };
   const when = (iso) => { const d = new Date(iso), t = new Date(); return d.toDateString() === t.toDateString() ? d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }); };
@@ -58,20 +66,30 @@
   function placeholder() { pane.replaceChildren(el('p', { className: 'muted pane-empty', textContent: convs.length ? 'Choisissez un échange dans la liste pour le lire et y répondre.' : '' })); }
   function back() { if (threadTimer) { clearInterval(threadTimer); threadTimer = null; } openId = null; box.classList.remove('show-thread'); placeholder(); renderList(); }
 
-  function compose(cvId) {
+  async function compose(cvId) {
+    // Le portrait dit si la personne a accepté d'être contactée directement : le visiteur choisit alors à qui écrire.
+    let cv = null; try { const r = await fetch(KindayzAuth.FUNCTIONS + '/kindayz-public?cv=' + cvId); if (r.ok) cv = (await r.json()).cvs[0]; } catch (e) {}
+    const direct = !!(cv && cv.direct), want = new URLSearchParams(location.search).get('a');
+    const who = cv && cv.name ? cv.name : 'la personne présentée';
+    const pick = (value, title, sub, on) => { const i = el('input', { type: 'radio', name: 'to', value: value, checked: on }); return el('label', { className: 'to-opt' }, [i, el('span', {}, [el('strong', { textContent: title }), el('small', { textContent: sub })])]); };
+    const choice = el('div', { className: 'to-choice' }, direct
+      ? [pick('author', 'À son proche', 'Pour poser vos questions avant de lui parler.', want !== 'personne'), pick('subject', 'À ' + who + ', directement', 'Elle ou il a accepté de recevoir vos messages.', want === 'personne')]
+      : [el('p', { className: 'muted', textContent: 'Votre message arrive au proche qui a écrit ce portrait : il ou elle fait le lien. Vous pourrez écrire directement à ' + who + ' quand elle ou il l’aura accepté.' })]);
+    const city = el('input', { type: 'text', maxLength: 60, placeholder: 'Votre ville (facultatif)' });
+    try { city.value = localStorage.getItem('kindayz_ville') || ''; } catch (e) {}
     const name = el('input', { type: 'text', maxLength: 40, placeholder: 'Votre prénom ou un pseudo', required: true });
     try { name.value = localStorage.getItem('kindayz_pseudo') || ''; } catch (e) {}
     const text = el('textarea', { maxLength: 1000, required: true, placeholder: 'Présentez-vous en quelques mots et dites ce qui vous a touché dans ce portrait.' });
     const msg = el('p', { className: 'muted' }), send = el('button', { className: 'btn', type: 'submit', textContent: 'Envoyer le message' });
     const cancel = el('button', { className: 'btn ghost', type: 'button', textContent: 'Annuler' });
     const form = el('form', { className: 'msg-compose' }, [el('h3', { textContent: 'Écrire à propos de ce portrait' }),
-      el('p', { className: 'muted', textContent: 'Votre message arrive à la personne présentée si elle a choisi d’être contactée directement, sinon au proche qui a écrit le portrait. Votre adresse e-mail n’est jamais communiquée.' }),
-      el('label', {}, ['Votre prénom ou pseudo', name]), el('label', {}, ['Votre message', text]), msg, el('div', { className: 'actions' }, [send, cancel])]);
-    const done = () => { const u = new URL(location.href); u.searchParams.delete('ecrire'); history.replaceState(null, '', u.pathname + u.search + '#messages'); };
+      choice, el('p', { className: 'muted', textContent: 'La messagerie Kindayz est privée et anonyme : votre adresse e-mail n’est jamais communiquée.' }),
+      el('label', {}, ['Votre prénom ou pseudo', name]), el('label', {}, ['Votre ville, pour vous suggérer une sortie plus tard', city]), el('label', {}, ['Votre message', text]), msg, el('div', { className: 'actions' }, [send, cancel])]);
+    const done = () => { const u = new URL(location.href); u.searchParams.delete('ecrire'); u.searchParams.delete('a'); history.replaceState(null, '', u.pathname + u.search + '#messages'); };
     cancel.addEventListener('click', () => { done(); back(); });
     form.addEventListener('submit', async (e) => {
       e.preventDefault(); send.disabled = true; msg.textContent = 'Envoi…';
-      try { const j = await api('POST', '', { action: 'start', cv_id: cvId, name: name.value, body: text.value }); try { localStorage.setItem('kindayz_pseudo', name.value.trim()); } catch (x) {} done(); await loadList(); thread(j.conversation_id); }
+      try { const to = direct ? (form.querySelector('input[name=to]:checked') || {}).value || 'author' : 'author'; const j = await api('POST', '', { action: 'start', cv_id: cvId, name: name.value, body: text.value, to: to, city: city.value }); try { localStorage.setItem('kindayz_pseudo', name.value.trim()); localStorage.setItem('kindayz_ville', city.value.trim()); } catch (x) {} done(); await loadList(); thread(j.conversation_id); }
       catch (err) { msg.textContent = err.message; send.disabled = false; }
     });
     box.classList.add('show-thread'); pane.replaceChildren(form);
@@ -82,7 +100,32 @@
     openId = id; box.classList.add('show-thread'); renderList();
     const head = el('div', { className: 'msg-head' }), feed = el('div', { className: 'msg-feed' }), foot = el('div');
     pane.replaceChildren(head, feed, foot);
-    let count = -1, conv = null;
+    let count = -1, conv = null, sig = '';
+    // Cartes Kindayz dans le fil : rappel de l'espace protégé, idée de sortie, et « où en êtes-vous ? ».
+    function sys(kids) { return el('div', { className: 'sys' }, [el('strong', { textContent: 'Kindayz · ' })].concat(kids)); }
+    function cards(messages) {
+      const both = messages.some((m) => m.mine) && messages.some((m) => !m.mine), out = [];
+      if (!both || conv.closed) return out;
+      if (!conv.outcome) {
+        const a = conv.cv && conv.cv.city, b = conv.visitor_city, kids = ['Envie de vous voir ? D’après ce portrait, une idée : ' + idea(conv.cv && conv.cv.passions) + '. '];
+        if (sameTown(a, b)) kids.push('Vous êtes tous les deux à ' + a + '. ');
+        else if (a && b) kids.push('Vous êtes à ' + b + ' et ' + a + ' : choisissez un endroit à mi-chemin. ');
+        kids.push('Pour une première rencontre, préférez un lieu public.');
+        const card = sys(kids);
+        if (!b && conv.role === 'visitor') {
+          const town = el('input', { type: 'text', maxLength: 60, placeholder: 'Votre ville' }), ok = el('button', { className: 'btn ghost', type: 'button', textContent: 'Ajouter ma ville' });
+          ok.addEventListener('click', async () => { if (!town.value.trim()) return; try { await api('POST', '', { action: 'city', conversation_id: id, city: town.value }); try { localStorage.setItem('kindayz_ville', town.value.trim()); } catch (x) {} await refresh(false); } catch (e) {} });
+          card.append(el('div', { className: 'actions' }, [town, ok]));
+        }
+        out.push(card);
+      }
+      const ask = sys([conv.outcome ? 'Vous avez indiqué : « ' + OUTCOMES[conv.outcome] + ' ». Merci, cela nous aide à améliorer Kindayz. ' : 'Où en êtes-vous ? Votre réponse reste anonyme et nous aide à améliorer Kindayz.']);
+      const row = el('div', { className: 'actions' });
+      Object.keys(OUTCOMES).forEach((k) => { if (k === conv.outcome) return; const btn = el('button', { className: 'btn ghost', type: 'button', textContent: OUTCOMES[k] });
+        btn.addEventListener('click', async () => { btn.disabled = true; try { await api('POST', '', { action: 'outcome', conversation_id: id, outcome: k }); await refresh(false); } catch (e) { btn.disabled = false; } }); row.append(btn); });
+      ask.append(row); out.push(ask);
+      return out;
+    }
     function bubble(m) {
       const b = el('div', { className: 'bubble ' + (m.mine ? 'me' : 'them') });
       if (m.kind === 'contact') b.append(el('strong', { textContent: m.mine ? 'Vous avez partagé votre numéro : ' : 'Numéro partagé : ' }), m.body); else b.append(m.body);
@@ -92,7 +135,12 @@
       if (openId !== id) return;
       try {
         const j = await api('GET', '?conversation=' + id); if (openId !== id) return; conv = j.conversation;
-        if (j.messages.length !== count) { count = j.messages.length; feed.replaceChildren(...j.messages.map(bubble)); feed.scrollTop = feed.scrollHeight; }
+        const now = [conv.outcome, conv.visitor_city, conv.closed].join('|');
+        if (j.messages.length !== count || now !== sig) {
+          const grew = j.messages.length !== count; count = j.messages.length; sig = now;
+          feed.replaceChildren(sys(['Ici, vous échangez dans un espace protégé et anonyme. Prenez le temps de faire connaissance avant de donner votre numéro ou vos réseaux.']), ...j.messages.map(bubble), ...cards(j.messages));
+          if (grew) feed.scrollTop = feed.scrollHeight;
+        }
         const local = convs.find((c) => c.id === id); if (local && local.unread_count) { local.unread_count = 0; local.unread = false; renderList(); }
         if (first || conv.closed) controls();
       } catch (e) { if (first) feed.replaceChildren(el('p', { className: 'notice', textContent: e.message })); }
