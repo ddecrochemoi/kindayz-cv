@@ -11,48 +11,32 @@ const TOLERANCE_SECONDS = 300;
 // Domaine kindayz.app authentifié chez Brevo (DKIM + DMARC) le 28/11/2026.
 const SITE = "https://kindayz.app";
 const MAIL_FROM = "contact@kindayz.app";
-const MAIL_FROM_NAME = "Kindayz";
 
-async function sendValidationEmail(to: string, token: string, test: boolean): Promise<boolean> {
+// Le lien de l'auteur, dit du point de vue de la personne présentée.
+const REL: Record<string, string> = {
+  "Son ami": "votre ami", "Son amie": "votre amie", "Sa sœur": "votre sœur", "Son frère": "votre frère", "Sa mère": "votre mère", "Son père": "votre père",
+  "Sa cousine": "votre cousine", "Son cousin": "votre cousin", "Sa collègue": "votre collègue", "Son collègue": "votre collègue", "Un autre proche": "un de vos proches",
+};
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
+
+// E-mail à la personne présentée : il dit qui a écrit le portrait (prénom et lien), jamais au public.
+async function sendValidationEmail(to: string, token: string, authorName: string | null, relation: string): Promise<boolean> {
   const apiKey = Deno.env.get("KINDAYZ_BREVO_API_KEY") ?? Deno.env.get("BREVO_API_KEY") ?? "";
-  if (!MAIL_FROM || !apiKey) {
-    console.log("validation email not sent: mail not configured");
-    return false;
-  }
+  if (!apiKey) return false;
   const link = `${SITE}/validation.html?token=${token}`;
-  const testLine = test ? "Ceci est un envoi de test : aucun portrait n'est publié." : "";
-  const textContent = [
-    "Bonjour,",
-    "",
-    "Un proche a écrit un portrait de vous sur Kindayz. Ce portrait est anonyme : il ne contient ni votre nom, ni photo, ni coordonnées.",
-    "",
-    "Vous pouvez le lire ici, puis le valider ou le refuser :",
-    link,
-    "",
-    "Si vous le validez, vos photos et les détails ajoutés pourront être visibles, et les personnes intéressées pourront vous écrire directement. Sinon, les messages restent adressés à la personne qui a écrit le portrait.",
-    "",
-    "Ce lien est personnel, ne le transférez pas.",
-    testLine,
-    "",
-    "L'équipe Kindayz",
-  ].join("\n");
-  const htmlContent = `<div style="font-family:Georgia,serif;color:#381c29;max-width:520px;margin:auto;padding:24px;line-height:1.6">
-<h1 style="font-size:22px;color:#59263b">Un proche a écrit un portrait de vous</h1>
-<p>Ce portrait est anonyme : il ne contient ni votre nom, ni photo, ni coordonnées.</p>
-<p>Vous pouvez le lire, puis le valider ou le refuser.</p>
-<p><a href="${link}" style="display:inline-block;border-radius:50px;padding:14px 23px;background:#59263b;color:#fff;font-weight:700;text-decoration:none">Lire mon portrait</a></p>
-<p>Si vous le validez, vos photos et les détails ajoutés pourront être visibles, et les personnes intéressées pourront vous écrire directement. Sinon, les messages restent adressés à la personne qui a écrit le portrait.</p>
-<p style="font-size:13px;color:#6e4d32">Ce lien est personnel, ne le transférez pas. ${testLine}</p></div>`;
+  const rel = REL[relation] ?? "un de vos proches";
+  const who = authorName ? `${authorName}, ${rel},` : rel.charAt(0).toUpperCase() + rel.slice(1);
+  const explain = "Vous pouvez le lire, dire s’il vous convient, demander une correction, et choisir si l’on peut vous écrire directement ou si votre proche fait l’intermédiaire. Vous pourrez changer d’avis à tout moment avec ce même lien.";
   try {
     const res = await fetch("https://api.brevo.com/v3/smtp/email", {
       method: "POST",
       headers: { "api-key": apiKey, "Content-Type": "application/json" },
       body: JSON.stringify({
-        sender: { name: MAIL_FROM_NAME, email: MAIL_FROM },
+        sender: { name: "Kindayz", email: MAIL_FROM },
         to: [{ email: to }],
-        subject: "Un proche a écrit un portrait de vous sur Kindayz",
-        textContent,
-        htmlContent,
+        subject: authorName ? `${authorName} a écrit un portrait de vous sur Kindayz` : "Un proche a écrit un portrait de vous sur Kindayz",
+        textContent: `Bonjour,\n\n${who} a écrit un portrait de vous sur Kindayz. Le texte est anonyme : il ne contient ni votre nom, ni vos coordonnées. Si des photos y sont jointes, elles restent floutées tant que vous n’avez pas dit oui.\n\nLisez-le ici :\n${link}\n\n${explain}\n\nCe lien est personnel, ne le transférez pas.\n\nL'équipe Kindayz`,
+        htmlContent: `<div style="font-family:Georgia,serif;color:#381c29;max-width:520px;margin:auto;padding:24px;line-height:1.6"><h1 style="font-size:22px;color:#59263b">${esc(who)} a écrit un portrait de vous</h1><p>Le texte est anonyme : il ne contient ni votre nom, ni vos coordonnées. Si des photos y sont jointes, elles restent floutées tant que vous n’avez pas dit oui.</p><p><a href="${link}" style="display:inline-block;border-radius:50px;padding:14px 23px;background:#59263b;color:#fff;font-weight:700;text-decoration:none">Lire mon portrait</a></p><p>${explain}</p><p style="font-size:13px;color:#6e4d32">Ce lien est personnel, ne le transférez pas.</p></div>`,
       }),
     });
     if (!res.ok) console.error("validation email failed", res.status);
@@ -119,7 +103,7 @@ Deno.serve(async (req: Request) => {
   if (!cvId) return new Response("ignored: not a kindayz cv", { status: 200 });
 
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-  const { data: cv } = await db.from("kindayz_cv").select("id,status,stripe_session_id,subject_email").eq("id", cvId).maybeSingle();
+  const { data: cv } = await db.from("kindayz_cv").select("id,status,stripe_session_id,subject_email,author_name,relation").eq("id", cvId).maybeSingle();
   if (!cv || cv.stripe_session_id !== s.id) {
     console.error("session/cv mismatch", s.id, cvId);
     return new Response("ignored: mismatch", { status: 200 });
@@ -150,7 +134,7 @@ Deno.serve(async (req: Request) => {
       const { error: vErr } = await db.from("kindayz_cv")
         .update({ validation_status: "pending", validation_token: token })
         .eq("id", cvId).is("validation_token", null);
-      if (!vErr && await sendValidationEmail(cv.subject_email, token, event.livemode === false)) {
+      if (!vErr && await sendValidationEmail(cv.subject_email, token, cv.author_name, cv.relation)) {
         await db.from("kindayz_cv").update({ validation_email_sent_at: new Date().toISOString() }).eq("id", cvId);
       }
     }

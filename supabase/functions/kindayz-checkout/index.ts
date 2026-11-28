@@ -4,7 +4,7 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const TEST_PRICE = "price_1UgShIGmb3FMCszJ5t9FkIoi"; // CV du lien Kindayz — 4,99 € TTC (mode test)
-const LIVE_PRICE = ""; // prix réel Stripe : à renseigner à l'ouverture du paiement réel
+const LIVE_PRICE = "price_1UgsBEGmb3FMCszJVGj4Thpl"; // CV du lien Kindayz — 4,99 € TTC (réel, compte Stripe becool)
 const SITE = "https://kindayz.app";
 const ALLOWED_ORIGINS = [SITE, "https://www.kindayz.app"];
 const MAIL_FROM = "contact@kindayz.app";
@@ -74,8 +74,8 @@ async function sendValidationEmail(to: string, token: string, authorName: string
         sender: { name: "Kindayz", email: MAIL_FROM },
         to: [{ email: to }],
         subject: authorName ? `${authorName} a écrit un portrait de vous sur Kindayz` : "Un proche a écrit un portrait de vous sur Kindayz",
-        textContent: `Bonjour,\n\n${who} a écrit un portrait de vous sur Kindayz. Ce portrait est anonyme : il ne contient ni votre nom, ni photo, ni coordonnées.\n\nLisez-le ici :\n${link}\n\n${explain}\n\nCe lien est personnel, ne le transférez pas.\n\nL'équipe Kindayz`,
-        htmlContent: `<div style="font-family:Georgia,serif;color:#381c29;max-width:520px;margin:auto;padding:24px;line-height:1.6"><h1 style="font-size:22px;color:#59263b">${esc(who)} a écrit un portrait de vous</h1><p>Ce portrait est anonyme : il ne contient ni votre nom, ni photo, ni coordonnées.</p><p><a href="${link}" style="display:inline-block;border-radius:50px;padding:14px 23px;background:#59263b;color:#fff;font-weight:700;text-decoration:none">Lire mon portrait</a></p><p>${explain}</p><p style="font-size:13px;color:#6e4d32">Ce lien est personnel, ne le transférez pas.</p></div>`,
+        textContent: `Bonjour,\n\n${who} a écrit un portrait de vous sur Kindayz. Le texte est anonyme : il ne contient ni votre nom, ni vos coordonnées. Si des photos y sont jointes, elles restent floutées tant que vous n’avez pas dit oui.\n\nLisez-le ici :\n${link}\n\n${explain}\n\nCe lien est personnel, ne le transférez pas.\n\nL'équipe Kindayz`,
+        htmlContent: `<div style="font-family:Georgia,serif;color:#381c29;max-width:520px;margin:auto;padding:24px;line-height:1.6"><h1 style="font-size:22px;color:#59263b">${esc(who)} a écrit un portrait de vous</h1><p>Le texte est anonyme : il ne contient ni votre nom, ni vos coordonnées. Si des photos y sont jointes, elles restent floutées tant que vous n’avez pas dit oui.</p><p><a href="${link}" style="display:inline-block;border-radius:50px;padding:14px 23px;background:#59263b;color:#fff;font-weight:700;text-decoration:none">Lire mon portrait</a></p><p>${explain}</p><p style="font-size:13px;color:#6e4d32">Ce lien est personnel, ne le transférez pas.</p></div>`,
       }),
     });
     if (!res.ok) console.error("validation email failed", res.status);
